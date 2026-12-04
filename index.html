@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="midnight" data-font="cairo"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="author" content="@AlJuhaniilI">
+    <meta name="description" content="أدواتي | المنصة الشاملة — صاحب الفكرة والمالك @AlJuhaniilI — بث المباريات المباشر المجاني، المصحف الشريف كاملاً والأذكار، 50 مليون أداة، الذكاء الاصطناعي، موسوعة GTA 6، 22 تشكيلة فيفا، هاشتاقات اليوم، وأكواد الخصم.">
+    <title>أدواتي | المنصة الشاملة — @AlJuhaniilI</title>
+    <style>
+        /* =====================================================================
+           1. DESIGN SYSTEM, 18 LUXURY THEMES & 8 ARABIC FONTS (ZERO CDN)
+           ===================================================================== */
+        :root {
+            --bg1: #070b18; --bg2: #141e3f; --bg3: #0b1124;
+            --surf: rgba(255, 255, 255, 0.06);
+            --surf-h: rgba(255, 255, 255, 0.11);
+            --surf-s: rgba(15, 23, 42, 0.72);
+            --bdr: rgba(255, 255, 255, 0.13);
+            --txt: #f8fafc; --mut: #94a3b8;
+            --acc: #6366f1; --acc2: #ec4899; --soft: rgba(99, 102, 241, 0.18);
+            --ok: #10b981; --wrn: #f59e0b; --err: #f43f5e;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --ui-font: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            --font-quran: 'Traditional Arabic', 'Amiri', Georgia, serif;
+        }
+        html[data-font="cairo"]   { --ui-font: 'Cairo', 'Tajawal', 'Segoe UI', Tahoma, sans-serif; }
+        html[data-font="tajawal"] { --ui-font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; }
+        html[data-font="almarai"] { --ui-font: 'Almarai', 'Tahoma', 'Arial', sans-serif; }
+        html[data-font="ibm"]     { --ui-font: 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+        html[data-font="kufi"]    { --ui-font: 'Noto Kufi Arabic', 'KufiStandardGK', 'Tahoma', sans-serif; }
+        html[data-font="rubik"]   { --ui-font: 'Rubik', 'Segoe UI', Tahoma, sans-serif; }
+        html[data-font="amiri"]   { --ui-font: 'Amiri', 'Traditional Arabic', Georgia, serif; }
+        html[data-font="readex"]  { --ui-font: 'Readex Pro', 'Cairo', system-ui, sans-serif; }
+
+        /* 18 Luxury Background Themes */
+        html[data-theme="midnight"]  { --bg1:#070b18; --bg2:#161e40; --bg3:#0b1124; --acc:#6366f1; --acc2:#ec4899; }
+        html[data-theme="obsidian"]  { --bg1:#050507; --bg2:#18181b; --bg3:#09090b; --acc:#818cf8; --acc2:#38bdf8; }
+        html[data-theme="emerald"]   { --bg1:#031812; --bg2:#064e3b; --bg3:#022c22; --acc:#10b981; --acc2:#34d399; }
+        html[data-theme="royalgold"] { --bg1:#130f06; --bg2:#422006; --bg3:#1c1917; --acc:#eab308; --acc2:#f97316; }
+        html[data-theme="ocean"]     { --bg1:#031326; --bg2:#0c4a6e; --bg3:#082f49; --acc:#0ea5e9; --acc2:#22d3ee; }
+        html[data-theme="sunset"]    { --bg1:#1c0b12; --bg2:#7c2d12; --bg3:#431407; --acc:#f97316; --acc2:#fbbf24; }
+        html[data-theme="crimson"]   { --bg1:#1b060e; --bg2:#881337; --bg3:#4c0519; --acc:#f43f5e; --acc2:#fb7185; }
+        html[data-theme="neon"]      { --bg1:#110621; --bg2:#4c1d95; --bg3:#2e1065; --acc:#a855f7; --acc2:#06b6d4; }
+        html[data-theme="cyan"]      { --bg1:#031c21; --bg2:#155e75; --bg3:#083344; --acc:#06b6d4; --acc2:#34d399; }
+        html[data-theme="aurora"]    { --bg1:#051821; --bg2:#134e4a; --bg3:#1e1b4b; --acc:#2dd4bf; --acc2:#818cf8; }
+        html[data-theme="lavender"]  { --bg1:#150e26; --bg2:#581c87; --bg3:#3b0764; --acc:#c084fc; --acc2:#f472b6; }
+        html[data-theme="forest"]    { --bg1:#06170b; --bg2:#14532d; --bg3:#052e16; --acc:#22c55e; --acc2:#a3e635; }
+        html[data-theme="cobalt"]    { --bg1:#06112b; --bg2:#1e3a8a; --bg3:#172554; --acc:#3b82f6; --acc2:#60a5fa; }
+        html[data-theme="ruby"]      { --bg1:#200810; --bg2:#701a75; --bg3:#4a044e; --acc:#e879f9; --acc2:#f43f5e; }
+        html[data-theme="slate"]     { --bg1:#0f172a; --bg2:#334155; --bg3:#1e293b; --acc:#38bdf8; --acc2:#94a3b8; }
+        html[data-theme="desert"]    { --bg1:#1e160b; --bg2:#78350f; --bg3:#451a03; --acc:#f59e0b; --acc2:#fde047; }
+        html[data-theme="bronze"]   { --bg1:#1a100a; --bg2:#7c2d12; --bg3:#291810; --acc:#fb923c; --acc2:#facc15; }
+        html[data-theme="light"]     {
+            --bg1:#f3f6fb; --bg2:#e0e7ff; --bg3:#f8fafc;
+            --surf: rgba(255, 255, 255, 0.9);
+            --surf-h: #ffffff;
+            --surf-s: rgba(255, 255, 255, 0.96);
+            --bdr: rgba(15, 23, 42, 0.11);
+            --txt: #0f172a; --mut: #475569;
+            --acc: #4f46e5; --acc2: #0284c7; --soft: rgba(79, 70, 229, 0.1);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0; font-family: var(--ui-font); color: var(--txt);
+            background: radial-gradient(circle at 14% 8%, var(--bg2), transparent 46%),
+                        radial-gradient(circle at 86% 90%, var(--bg3), transparent 50%),
+                        var(--bg1);
+            background-attachment: fixed; min-height: 100vh; overflow-x: hidden;
+        }
+        a { color: inherit; text-decoration: none; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%      { opacity: 0.35; transform: scale(1.35); }
+        }
+        .view-enter { animation: fadeUp 0.22s var(--ease) both; }
+        .live-dot {
+            display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+            background: #10b981; box-shadow: 0 0 8px #10b981; animation: pulseDot 1.4s infinite;
+        }
+        .live-dot.red { background: #f43f5e; box-shadow: 0 0 8px #f43f5e; }
+
+        .glass {
+            background: var(--surf); border: 1px solid var(--bdr);
+            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            min-height: 40px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--bdr);
+            background: var(--surf); color: var(--txt); font-family: inherit;
+            font-size: 13px; font-weight: 800; cursor: pointer;
+            transition: transform 0.15s, background 0.15s, border-color 0.15s;
+            white-space: nowrap;
+        }
+        .btn:hover { background: var(--surf-h); transform: translateY(-1px); border-color: var(--acc); }
+        .btn:active { transform: scale(0.97); }
+        .btn.pri { background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; border: none; box-shadow: 0 6px 16px rgba(99,102,241,0.28); }
+        .btn.ok  { background: var(--ok); color: #fff; border: none; }
+        .btn.err { background: var(--err); color: #fff; border: none; }
+        .btn.xbtn { background: #0f172a; color: #38bdf8; border: 1px solid rgba(56,189,248,0.45); }
+        .btn.sm { min-height: 32px; padding: 0 11px; font-size: 11.5px; border-radius: 11px; }
+        .btn.icon-only { width: 40px; height: 40px; padding: 0; border-radius: 13px; position: relative; font-size: 16px; }
+        .btn.full { width: 100%; }
+
+        /* =====================================================================
+           2. FLOATING HEADER & CAPSULE BAR
+           ===================================================================== */
+        .top-wrap {
+            position: sticky; top: 0; z-index: 45;
+            padding: 10px 14px 6px;
+            background: linear-gradient(180deg, var(--bg1) 65%, transparent 100%);
+        }
+        .hdr-bar {
+            max-width: 1240px; margin: 0 auto; border-radius: 22px; padding: 8px 12px;
+            display: flex; align-items: center; gap: 10px; justify-content: space-between;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+        }
+        .brand-btn { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+        .logo-orb {
+            width: 40px; height: 40px; border-radius: 14px; cursor: pointer;
+            background: linear-gradient(135deg, var(--acc), var(--acc2));
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 20px; box-shadow: 0 6px 16px rgba(99,102,241,0.35);
+        }
+        .x-badge {
+            display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px;
+            border-radius: 99px; background: rgba(15, 23, 42, 0.9); color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.45); font-size: 11px; font-weight: 900;
+            font-family: var(--font-mono); transition: 0.15s;
+        }
+        .x-badge:hover { background: #0284c7; color: #fff; }
+
+        .spotlight-wrap { flex: 1; max-width: 460px; }
+        .spotlight-in {
+            width: 100%; height: 40px; border-radius: 14px; border: 1px solid var(--bdr);
+            background: var(--surf-s); color: var(--txt); padding: 0 14px;
+            font-family: inherit; font-size: 13px; outline: none;
+        }
+        .spotlight-in:focus { border-color: var(--acc); box-shadow: 0 0 0 3px var(--soft); }
+        .hdr-icons { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .dot-cnt {
+            position: absolute; top: -4px; left: -4px; min-width: 17px; height: 17px;
+            border-radius: 99px; background: var(--err); color: #fff; font-size: 10px;
+            font-weight: 900; display: flex; align-items: center; justify-content: center;
+            padding: 0 4px; font-family: var(--font-mono);
+        }
+
+        .capsule-bar {
+            max-width: 1240px; margin: 8px auto 0; display: flex; gap: 7px;
+            overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .capsule-bar::-webkit-scrollbar { display: none; }
+        .cap-pill {
+            flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
+            height: 35px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--bdr);
+            background: var(--surf); color: var(--txt); font-family: inherit;
+            font-size: 12px; font-weight: 800; cursor: pointer; transition: 0.16s;
+        }
+        .cap-pill:hover { background: var(--surf-h); }
+        .cap-pill.active {
+            background: linear-gradient(135deg, var(--acc), var(--acc2));
+            color: #fff; border-color: transparent;
+        }
+
+        /* =====================================================================
+           3. MAIN CONTAINER, BENTO GRID & APP LAUNCHER
+           ===================================================================== */
+        .container { max-width: 1240px; margin: 0 auto; padding: 8px 14px 110px; }
+
+        .live-bar {
+            border-radius: 18px; padding: 9px 14px; margin-bottom: 14px;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; flex-wrap: wrap; border-right: 4px solid var(--ok);
+        }
+        .bento-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+        .bento-card {
+            border-radius: 22px; padding: 15px; display: flex; flex-direction: column;
+            justify-content: space-between; gap: 10px; transition: 0.18s;
+        }
+        .bento-card:hover { border-color: var(--acc); transform: translateY(-2px); }
+
+        .app-row-sec { margin-bottom: 20px; }
+        .row-head { display: flex; align-items: center; justify-content: space-between; margin: 0 4px 10px; }
+        .row-title { margin: 0; font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 7px; }
+        .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 11px; }
+        .app-tile {
+            border-radius: 22px; padding: 15px 13px; display: flex; flex-direction: column;
+            align-items: flex-start; gap: 9px; cursor: pointer; text-align: start;
+            border: 1px solid var(--bdr); background: var(--surf); color: var(--txt);
+            font-family: inherit; transition: all 0.18s; position: relative;
+        }
+        .app-tile:hover {
+            background: var(--surf-h); border-color: var(--acc);
+            transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+        }
+        .tile-live {
+            position: absolute; top: 12px; left: 12px; font-size: 9.5px; font-weight: 900;
+            padding: 2px 7px; border-radius: 99px; background: rgba(16,185,129,0.18); color: var(--ok);
+        }
+        .tile-live.red { background: rgba(244,63,94,0.2); color: var(--err); }
+        .tile-ic {
+            width: 44px; height: 44px; border-radius: 14px; display: flex;
+            align-items: center; justify-content: center; font-size: 21px; background: var(--soft);
+        }
+        .tile-name { font-size: 13.5px; font-weight: 900; line-height: 1.3; }
+        .tile-sub  { font-size: 11px; color: var(--mut); font-weight: 700; line-height: 1.35; }
+
+        /* Workspace Header & Panels */
+        .ws-bar {
+            border-radius: 20px; padding: 10px 14px;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            flex-wrap: wrap; margin-bottom: 14px;
+        }
+        .panel { border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+        .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .sec-title { margin: 0; font-size: 17px; font-weight: 900; }
+        .sec-sub { margin: 2px 0 0; font-size: 12px; color: var(--mut); }
+
+        .g-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .g-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .g-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .card {
+            border-radius: 20px; padding: 14px; display: flex; flex-direction: column;
+            justify-content: space-between; gap: 9px; transition: 0.16s;
+        }
+        .card.click { cursor: pointer; }
+        .card.click:hover { background: var(--surf-h); border-color: var(--acc); transform: translateY(-2px); }
+        .card-foot {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            padding-top: 8px; border-top: 1px solid var(--bdr); font-size: 11.5px; color: var(--mut); font-weight: 700;
+        }
+        .mini-box { border-radius: 16px; padding: 12px 14px; background: var(--surf-s); border: 1px solid var(--bdr); }
+        .pill {
+            display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px;
+            font-size: 11px; font-weight: 800; background: var(--soft); color: var(--txt);
+        }
+        .pill-ok  { background: rgba(16,185,129,.18); color: var(--ok); }
+        .pill-err { background: rgba(244,63,94,.2); color: var(--err); }
+        .pill-wrn { background: rgba(245,158,11,.2); color: var(--wrn); }
+        .hl-chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; }
+        .hl-chips::-webkit-scrollbar { display: none; }
+        .chip {
+            flex-shrink: 0; min-height: 35px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--bdr);
+            background: var(--surf); color: var(--txt); font-family: inherit; font-size: 12px;
+            font-weight: 800; cursor: pointer;
+        }
+        .chip.active { background: var(--acc); color: #fff; border-color: var(--acc); }
+        .coupon-box {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 8px 12px; border-radius: 14px; border: 1.5px dashed var(--acc);
+            background: var(--soft); font-family: var(--font-mono); font-weight: 900; font-size: 14px;
+        }
+
+        /* Match Scoreboard */
+        .match-row {
+            display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+            padding: 10px 12px; border-radius: 16px; background: var(--surf-s); border: 1px solid var(--bdr);
+            text-align: center;
+        }
+        .score-box {
+            padding: 5px 12px; border-radius: 12px; background: var(--soft);
+            font-family: var(--font-mono); font-size: 16px; font-weight: 900;
+        }
+
+        /* Quran, GTA 6 Map, FIFA Pitch & Forms */
+        .quran-page {
+            font-family: var(--font-quran); font-size: 22px; line-height: 2.3;
+            text-align: justify; padding: 18px; border-radius: 20px;
+            background: var(--surf-s); border: 1px solid var(--bdr);
+            max-height: 400px; overflow-y: auto;
+        }
+        html[data-theme="light"] .quran-page { background: #fffbeb; color: #1c1917; }
+        .ayah-num {
+            display: inline-flex; align-items: center; justify-content: center;
+            font-family: var(--font-mono); font-size: 11px; padding: 1px 7px; margin: 0 4px;
+            border-radius: 99px; background: var(--soft); color: var(--acc); font-weight: 900;
+        }
+        .gta-map {
+            position: relative; width: 100%; height: 360px; border-radius: 24px; overflow: hidden;
+            border: 2px solid rgba(236, 72, 153, 0.45);
+            background: radial-gradient(circle at 75% 25%, #0284c7 0%, #0369a1 38%, #0f172a 100%);
+        }
+        .gta-land-1 { position: absolute; left: 6%; top: 10%; width: 58%; height: 78%; background: linear-gradient(145deg, #1e293b, #334155); border-radius: 38% 62% 52% 48% / 44% 38% 62% 56%; border: 2px solid rgba(251, 191, 36, 0.4); }
+        .gta-land-2 { position: absolute; right: 10%; top: 24%; width: 22%; height: 56%; background: linear-gradient(145deg, #334155, #1e293b); border-radius: 40% 60% 45% 55%; border: 2px solid rgba(236, 72, 153, 0.5); }
+        .gta-pin {
+            position: absolute; transform: translate(-50%, -50%);
+            padding: 6px 10px; border-radius: 99px; font-size: 11px; font-weight: 900;
+            background: #0f172a; color: #fff; border: 1.5px solid #f43f5e;
+            cursor: pointer; white-space: nowrap;
+        }
+        .gta-pin:hover, .gta-pin.active { background: linear-gradient(135deg, #ec4899, #f59e0b); z-index: 10; }
+
+        .pitch-box {
+            position: relative; width: 100%; max-width: 560px; height: 430px; margin: 0 auto;
+            border-radius: 24px; overflow: hidden; border: 2px solid rgba(255,255,255,0.28);
+            background: repeating-linear-gradient(0deg, #065f46 0px, #065f46 43px, #047857 43px, #047857 86px);
+        }
+        .pitch-line-mid { position: absolute; top: 50%; inset-inline: 0; height: 2px; background: rgba(255,255,255,0.32); }
+        .pitch-circle { position: absolute; top: 50%; left: 50%; width: 88px; height: 88px; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid rgba(255,255,255,0.32); }
+        .fut-card {
+            position: absolute; transform: translate(-50%, -50%);
+            width: 78px; padding: 5px 4px; border-radius: 12px;
+            background: linear-gradient(155deg, #fde68a 0%, #d97706 48%, #78350f 100%);
+            color: #1c1917; text-align: center; cursor: pointer;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.45); border: 1.5px solid #fef3c7;
+            user-select: none;
+        }
+        .fut-card.icon-card { background: linear-gradient(155deg, #ffffff 0%, #e2e8f0 52%, #cbd5e1 100%); color: #0f172a; }
+        .fut-top { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 900; padding: 0 3px; }
+        .fut-name { font-size: 10.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .fut-role { font-size: 8.5px; font-weight: 800; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .field { display: flex; flex-direction: column; gap: 5px; }
+        .field label { font-size: 11.5px; font-weight: 800; color: var(--mut); }
+        .field input, .field select, .field textarea {
+            width: 100%; border-radius: 13px; border: 1px solid var(--bdr);
+            background: var(--surf-s); color: var(--txt); padding: 10px 12px;
+            font-family: inherit; font-size: 13px; outline: none;
+        }
+        .res-banner { border-radius: 20px; padding: 16px; text-align: center; color: #fff; background: linear-gradient(135deg, var(--acc), var(--acc2)); }
+
+        /* =====================================================================
+           4. FLOATING BOTTOM DOCK, MODALS & TOAST
+           ===================================================================== */
+        .dock-wrap { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 50; width: min(94vw, 520px); }
+        .dock { border-radius: 24px; padding: 6px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); }
+        .dock-btn {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+            min-height: 48px; border-radius: 17px; border: none; background: transparent;
+            color: var(--mut); font-family: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer;
+        }
+        .dock-btn:hover { color: var(--txt); background: var(--surf-h); }
+        .dock-btn.active { background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; }
+
+        .modal-bg {
+            display: none; position: fixed; inset: 0; z-index: 70;
+            background: rgba(2, 6, 23, 0.75); backdrop-filter: blur(8px);
+            align-items: center; justify-content: center; padding: 12px;
+        }
+        .modal-bg.open { display: flex; }
+        .modal-box {
+            width: 100%; max-width: 740px; max-height: 88vh; overflow-y: auto;
+            border-radius: 26px; padding: 20px; background: var(--bg1);
+            border: 1px solid var(--bdr); box-shadow: 0 28px 70px rgba(0,0,0,0.55);
+        }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--bdr); }
+        .modal-x { width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--bdr); background: var(--surf); color: var(--txt); font-weight: 900; cursor: pointer; }
+
+        .toast {
+            position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%) translateY(24px);
+            opacity: 0; pointer-events: none; z-index: 90;
+            background: #0f172a; color: #fff; border: 1px solid rgba(16,185,129,0.5);
+            padding: 10px 20px; border-radius: 99px; font-size: 12.5px; font-weight: 800;
+            transition: 0.2s; box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 960px) {
+            .bento-top { grid-template-columns: 1fr; }
+            .g-4 { grid-template-columns: repeat(2, 1fr); }
+            .g-3 { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 580px) {
+            .g-2, .g-3 { grid-template-columns: 1fr; }
+            .app-grid { grid-template-columns: repeat(2, 1fr); }
+            .fut-card { width: 66px; padding: 4px 2px; }
+            .pitch-box { height: 380px; }
+            .gta-map { height: 310px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         1. FLOATING HEADER & CAPSULE NAVIGATION
+         ===================================================================== -->
+    <div class="top-wrap">
+        <header class="hdr-bar glass">
+            <div class="brand-btn">
+                <div class="logo-orb" data-nav="home" title="الرئيسية">أ</div>
+                <div>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <strong id="hdrSiteName" style="font-size:16px;font-weight:900;cursor:pointer;" data-nav="home">أدواتي</strong>
+                        <a class="x-badge" href="https://x.com/AlJuhaniilI" target="_blank" rel="noopener noreferrer" title="المالك وصاحب الفكرة على X">𝕏 @AlJuhaniilI ✓</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="spotlight-wrap">
+                <input id="globalSearch" class="spotlight-in" type="search" placeholder="🔍 ابحث عن مباراة مباشر، هاشتاق، كود خصم، سورة، أداة، GTA 6، فيفا...">
+            </div>
+
+            <div class="hdr-icons">
+                <button class="btn icon-only" data-action="sync-now" title="تحديث الكل أولاً بأول">🔄</button>
+                <button class="btn icon-only" data-action="open-appearance" title="المظهر والخطوط واللغات">🎨</button>
+                <button class="btn icon-only" data-nav="deals" title="تنبيهات العروض">🔔<span id="alertDot" class="dot-cnt">4</span></button>
+                <button class="btn icon-only" data-nav="owner" title="حسابي والمالك @AlJuhaniilI">👑</button>
+            </div>
+        </header>
+
+        <nav id="capsuleBar" class="capsule-bar"><button class="cap-pill " data-nav="home"><span>🏠</span><span>الرئيسية</span></button><button class="cap-pill " data-nav="matches"><span>📺</span><span>بث المباريات (مجاني)</span></button><button class="cap-pill " data-nav="hashtags"><span>#️⃣</span><span>هاشتاقات اليوم</span></button><button class="cap-pill " data-nav="coupons"><span>🎟️</span><span>أكواد الخصم</span></button><button class="cap-pill " data-nav="deals"><span>🏷️</span><span>العروض والتنبيهات</span></button><button class="cap-pill " data-nav="news"><span>📰</span><span>أخبار اليوم</span></button><button class="cap-pill " data-nav="quran"><span>📖</span><span>القرآن والأذكار</span></button><button class="cap-pill " data-nav="tools"><span>🧰</span><span>50 مليون أداة</span></button><button class="cap-pill " data-nav="ai"><span>🤖</span><span>الذكاء والسكربتات</span></button><button class="cap-pill " data-nav="gta6"><span>🌴</span><span>GTA 6</span></button><button class="cap-pill " data-nav="fifa"><span>⚽</span><span>تشكيلات فيفا</span></button><button class="cap-pill " data-nav="gnews"><span>🎮</span><span>أخبار الألعاب</span></button><button class="cap-pill " data-nav="arcade"><span>🕹️</span><span>560 لعبة</span></button><button class="cap-pill " data-nav="haraj"><span>🚗</span><span>حراج والأسهم</span></button></nav>
+    </div>
+
+    <!-- =====================================================================
+         2. MAIN DYNAMIC WORKSPACE
+         ===================================================================== -->
+    <main id="appRoot" class="container"><div class="view-enter">
+                <div class="ws-bar glass">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <button class="btn sm" data-nav="home">→ الرئيسية</button>
+                        <strong style="font-size:15px;font-weight:900;">👑 ملفي والمالك</strong>
+                        <span class="pill pill-ok" style="font-size:10px;"><span class="live-dot"></span> مباشر ٠٩:١٥:٥٨&nbsp;م</span>
+                    </div>
+                    <div class="hl-chips" style="margin:0;">
+                        <button class="chip " data-nav="messages">💬 الرسائل الخاصة</button><button class="chip active" data-nav="owner">👑 ملفي والمالك</button>
+                    </div>
+                </div>
+            
+                    <section class="panel glass" style="border-top:3px solid var(--wrn);">
+                        <div class="sec-head"><div><h2 class="sec-title">👑 لوحة المالك (@AlJuhaniilI) والنشر النهائي</h2><p class="sec-sub">ملفك الشخصي + تصدير نسخة النشر النهائية index.html</p></div><span class="pill pill-err">🔒 مقفل</span></div>
+                        <div class="mini-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                            <div><b>المالك الحصري: <a class="x-badge" href="https://x.com/AlJuhaniilI" target="_blank" rel="noopener noreferrer">𝕏 @AlJuhaniilI</a></b><div class="sec-sub">جاهز للنشر المباشر على Vercel / Netlify / Cloudflare</div></div>
+                            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                                <a class="btn xbtn sm" href="https://x.com/intent/tweet?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%40AlJuhaniilI%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD%20%D9%84%D9%85%D9%86%D8%B5%D8%A9%20%D8%A3%D8%AF%D9%88%D8%A7%D8%AA%D9%8A%3A%20" target="_blank" rel="noopener noreferrer">💡 اقتراح فكرة</a>
+                                <button class="btn pri sm" data-action="export-prod">🚀 تصدير ملف النشر (index.html)</button>
+                            </div>
+                        </div>
+                        <div class="mini-box" style="max-width:380px;margin:0 auto;text-align:center;"><p style="margin:0 0 8px;font-size:13px;font-weight:800;">الرمز السري للمالك (PIN: 2026)</p><div style="display:flex;gap:6px;"><input id="ownerPinIn" type="password" dir="ltr" class="spotlight-in" style="text-align:center;" placeholder="PIN"><button class="btn pri" data-action="unlock-owner">فتح 🔓</button></div></div>
+                    </section>
+                </div></main>
+
+    <!-- =====================================================================
+         3. FLOATING BOTTOM GLASS DOCK
+         ===================================================================== -->
+    <div class="dock-wrap">
+        <nav id="bottomDock" class="dock glass"><button class="dock-btn " data-nav="home"><span style="font-size:18px;">🏠</span><span>الرئيسية</span></button><button class="dock-btn " data-nav="matches"><span style="font-size:18px;">📺</span><span>المباريات</span></button><button class="dock-btn " data-nav="hashtags"><span style="font-size:18px;">#️⃣</span><span>الترند</span></button><button class="dock-btn " data-nav="quran"><span style="font-size:18px;">📖</span><span>القرآن</span></button><button class="dock-btn " data-action="open-launcher"><span style="font-size:18px;">⊞</span><span>كل الأقسام</span></button></nav>
+    </div>
+
+    <!-- Universal Modal -->
+    <div id="modalBg" class="modal-bg" data-action="close-m-bg">
+        <div id="modalBox" class="modal-box"></div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+    (function () {
+        'use strict';
+
+        /* =====================================================================
+           A. SAFE STORAGE & HELPERS
+           ===================================================================== */
+        const memStore = {};
+        const SafeStore = {
+            get(k, def) {
+                try {
+                    const raw = window.localStorage.getItem('adw_v11_' + k);
+                    return raw !== null ? JSON.parse(raw) : (k in memStore ? memStore[k] : def);
+                } catch (e) { return k in memStore ? memStore[k] : def; }
+            },
+            set(k, v) {
+                memStore[k] = v;
+                try { window.localStorage.setItem('adw_v11_' + k, JSON.stringify(v)); } catch (e) {}
+            }
+        };
+
+        const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        const fmt = (n, d = 2) => { const x = Number(n); return isFinite(x) ? x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '0'; };
+        const normAr = s => String(s ?? '').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
+        const pad3 = n => String(n).padStart(3, '0');
+        const nowTime = () => new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const X_SUGGEST_URL = 'https://x.com/intent/tweet?text=' + encodeURIComponent('مرحباً @AlJuhaniilI عندي اقتراح لمنصة أدواتي: ');
+
+        let toastTimer;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        function copyText(txt) {
+            const ta = document.createElement('textarea');
+            ta.value = String(txt ?? '');
+            ta.style.cssText = 'position:fixed;opacity:0;';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast('تم النسخ بنجاح 📋'); } catch (e) { showToast('تم التحديد للنسخ'); }
+            document.body.removeChild(ta);
+        }
+
+        /* =====================================================================
+           B. 18 LUXURY THEMES, 8 ARABIC FONTS & 104 WORLD LANGUAGES
+           ===================================================================== */
+        const THEMES = [
+            { id:'midnight', name:'ليلي ملكي', c1:'#070b18', c2:'#6366f1' }, { id:'obsidian', name:'زجاج فحمي', c1:'#050507', c2:'#818cf8' },
+            { id:'emerald', name:'زمردي سعودي', c1:'#031812', c2:'#10b981' }, { id:'royalgold', name:'ذهبي ملكي', c1:'#130f06', c2:'#eab308' },
+            { id:'ocean', name:'أزرق محيطي', c1:'#031326', c2:'#0ea5e9' }, { id:'sunset', name:'غروب دافئ', c1:'#1c0b12', c2:'#f97316' },
+            { id:'crimson', name:'قرمزي فاخر', c1:'#1b060e', c2:'#f43f5e' }, { id:'neon', name:'بنفسجي نيون', c1:'#110621', c2:'#a855f7' },
+            { id:'cyan', name:'فيروزي سماوي', c1:'#031c21', c2:'#06b6d4' }, { id:'aurora', name:'شفق قطبي', c1:'#051821', c2:'#2dd4bf' },
+            { id:'lavender', name:'لافندر ناعم', c1:'#150e26', c2:'#c084fc' }, { id:'forest', name:'غابة داكنة', c1:'#06170b', c2:'#22c55e' },
+            { id:'cobalt', name:'كوبالت عميق', c1:'#06112b', c2:'#3b82f6' }, { id:'ruby', name:'ياقوتي', c1:'#200810', c2:'#e879f9' },
+            { id:'slate', name:'أردوازي حديث', c1:'#0f172a', c2:'#38bdf8' }, { id:'desert', name:'رملي صحراوي', c1:'#1e160b', c2:'#f59e0b' },
+            { id:'bronze', name:'برونزي دافئ', c1:'#1a100a', c2:'#fb923c' }, { id:'light', name:'نهاري مشرق', c1:'#f3f6fb', c2:'#4f46e5' }
+        ];
+        const FONTS = [
+            { id:'cairo', name:'خط كايرو (Cairo)' }, { id:'tajawal', name:'خط تجوال (Tajawal)' },
+            { id:'almarai', name:'خط المراعي (Almarai)' }, { id:'ibm', name:'آي بي إم عربي (IBM)' },
+            { id:'kufi', name:'نوتو كوفي (Noto Kufi)' }, { id:'rubik', name:'خط روبيك (Rubik)' },
+            { id:'amiri', name:'خط أميري (Amiri)' }, { id:'readex', name:'ريدكس برو (Readex)' }
+        ];
+        const WORLD_LANGS = [
+            ['ar','العربية','rtl'],['en','English','ltr'],['fr','Français','ltr'],['es','Español','ltr'],
+            ['de','Deutsch','ltr'],['tr','Türkçe','ltr'],['ur','اردو','rtl'],['fa','فارسی','rtl'],
+            ['id','Bahasa Indonesia','ltr'],['ms','Bahasa Melayu','ltr'],['hi','हिन्दी','ltr'],['bn','বাংলা','ltr'],
+            ['zh','中文 (简体)','ltr'],['zh-TW','中文 (繁體)','ltr'],['ja','日本語','ltr'],['ko','한국어','ltr'],
+            ['ru','Русский','ltr'],['pt','Português','ltr'],['it','Italiano','ltr'],['nl','Nederlands','ltr'],
+            ['pl','Polski','ltr'],['uk','Українська','ltr'],['sv','Svenska','ltr'],['no','Norsk','ltr'],
+            ['da','Dansk','ltr'],['fi','Suomi','ltr'],['el','Ελληνικά','ltr'],['cs','Čeština','ltr'],
+            ['ro','Română','ltr'],['hu','Magyar','ltr'],['bg','Български','ltr'],['sr','Српски','ltr'],
+            ['hr','Hrvatski','ltr'],['sk','Slovenčina','ltr'],['sl','Slovenščina','ltr'],['th','ไทย','ltr'],
+            ['vi','Tiếng Việt','ltr'],['tl','Filipino','ltr'],['sw','Kiswahili','ltr'],['am','አማርኛ','ltr'],
+            ['ha','Hausa','ltr'],['yo','Yorùbá','ltr'],['ig','Igbo','ltr'],['zu','isiZulu','ltr'],
+            ['so','Soomaali','ltr'],['ku','Kurdî','rtl'],['ps','پښتو','rtl'],['sd','سنڌي','rtl'],
+            ['he','עברית','rtl'],['az','Azərbaycan','ltr'],['uz','Oʻzbek','ltr'],['kk','Қазақ','ltr'],
+            ['ky','Кыргызча','ltr'],['tg','Тоҷикӣ','ltr'],['tk','Türkmen','ltr'],['mn','Монгол','ltr'],
+            ['ka','ქართული','ltr'],['hy','Հայերեն','ltr'],['sq','Shqip','ltr'],['mk','Македонски','ltr'],
+            ['bs','Bosanski','ltr'],['et','Eesti','ltr'],['lv','Latviešu','ltr'],['lt','Lietuvių','ltr'],
+            ['is','Íslenska','ltr'],['ga','Gaeilge','ltr'],['cy','Cymraeg','ltr'],['mt','Malti','ltr'],
+            ['ca','Català','ltr'],['eu','Euskara','ltr'],['gl','Galego','ltr'],['af','Afrikaans','ltr'],
+            ['ne','नेपाली','ltr'],['si','සිංහල','ltr'],['ta','தமிழ்','ltr'],['te','తెలుగు','ltr'],
+            ['ml','മലയാളം','ltr'],['kn','ಕನ್ನಡ','ltr'],['mr','मराठी','ltr'],['gu','ગુજરાતી','ltr'],
+            ['pa','ਪੰਜਾਬੀ','ltr'],['or','ଓଡ଼ିଆ','ltr'],['as','অসমীয়া','ltr'],['my','မြန်မာ','ltr'],
+            ['km','ខ្មែរ','ltr'],['lo','ລາວ','ltr'],['jv','Basa Jawa','ltr'],['su','Basa Sunda','ltr'],
+            ['ceb','Cebuano','ltr'],['mg','Malagasy','ltr'],['ny','Chichewa','ltr'],['sn','chiShona','ltr'],
+            ['st','Sesotho','ltr'],['tn','Setswana','ltr'],['xh','isiXhosa','ltr'],['rw','Kinyarwanda','ltr'],
+            ['lg','Luganda','ltr'],['om','Oromoo','ltr'],['ti','ትግርኛ','ltr'],['ht','Kreyòl Ayisyen','ltr'],
+            ['la','Latina','ltr'],['eo','Esperanto','ltr'],['haw','ʻŌlelo Hawaiʻi','ltr'],['sm','Gagana Samoa','ltr']
+        ];
+
+        /* =====================================================================
+           C. APP LAUNCHER & CAPSULE NAVIGATION
+           ===================================================================== */
+        const CAPSULES = [
+            { id:'home', ic:'🏠', name:'الرئيسية' },
+            { id:'matches', ic:'📺', name:'بث المباريات (مجاني)' },
+            { id:'hashtags', ic:'#️⃣', name:'هاشتاقات اليوم' },
+            { id:'coupons', ic:'🎟️', name:'أكواد الخصم' },
+            { id:'deals', ic:'🏷️', name:'العروض والتنبيهات' },
+            { id:'news', ic:'📰', name:'أخبار اليوم' },
+            { id:'quran', ic:'📖', name:'القرآن والأذكار' },
+            { id:'tools', ic:'🧰', name:'50 مليون أداة' },
+            { id:'ai', ic:'🤖', name:'الذكاء والسكربتات' },
+            { id:'gta6', ic:'🌴', name:'GTA 6' },
+            { id:'fifa', ic:'⚽', name:'تشكيلات فيفا' },
+            { id:'gnews', ic:'🎮', name:'أخبار الألعاب' },
+            { id:'arcade', ic:'🕹️', name:'560 لعبة' },
+            { id:'haraj', ic:'🚗', name:'حراج والأسهم' }
+        ];
+
+        const APP_ROWS = [
+            {
+                title:'🔥 يتحدث أولاً بأول (بث مباشر وترند وعروض)', apps:[
+                    { id:'matches', ic:'📺', name:'البث المباشر للمباريات', sub:'روابط مجانية 100% + نتائج لحظية', live:true, red:true },
+                    { id:'hashtags', ic:'#️⃣', name:'هاشتاقات اليوم وسالفتها', sub:'ترند X وتيك توك وسناب لحظة بلحظة', live:true },
+                    { id:'coupons', ic:'🎟️', name:'أكواد الخصم والشركات', sub:'أحدث الأكواد الفعالة بنسخ فوري', live:true },
+                    { id:'deals', ic:'🏷️', name:'العروض والتنبيهات', sub:'تنبيهات ملابس وشاشات ومطاعم', live:true },
+                    { id:'news', ic:'📰', name:'أخبار اليوم الشاملة', sub:'السعودية، التقنية، الرياضة، الاقتصاد', live:true },
+                    { id:'gnews', ic:'🎮', name:'أخبار الألعاب اليوم', sub:'PS5 • PC • Xbox • EA FC مباشر', live:true },
+                    { id:'stocks', ic:'📈', name:'الأسهم (تاسي وعالمي)', sub:'أرامكو، الراجحي، إنفيديا، الذهب', live:true }
+                ]
+            },
+            {
+                title:'🕌 الروحانيات واليوم', apps:[
+                    { id:'quran', ic:'📖', name:'المصحف الشريف كاملاً', sub:'114 سورة قراءة + 8 مشايخ' },
+                    { id:'adhkar', ic:'📿', name:'الأذكار والمسبحة', sub:'الصباح والمساء وبعد الصلاة' },
+                    { id:'prayer', ic:'🕰️', name:'مواقيت الصلاة', sub:'مدن السعودية + عداد تنازلي' }
+                ]
+            },
+            {
+                title:'🧰 الأدوات والتقنية (22 قسماً بدون تكرار)', apps:[
+                    { id:'tools', ic:'🧰', name:'موسوعة الأدوات', sub:'50 مليون أداة فريدة بدون تكرار' },
+                    { id:'ai', ic:'🤖', name:'عالم الذكاء الاصطناعي', sub:'6 أقسام + 42 أداة + Prompts' },
+                    { id:'scripts', ic:'📜', name:'مكتبة السكربتات', sub:'iOS • Python • JS • Excel' }
+                ]
+            },
+            {
+                title:'🎮 الألعاب والترفيه والسوق', apps:[
+                    { id:'gta6', ic:'🌴', name:'موسوعة GTA 6', sub:'خريطة وأسلحة وأسرار مترجمة' },
+                    { id:'fifa', ic:'⚽', name:'تشكيلات فيفا (22)', sub:'ملعب تفاعلي + أكواد تكتيك', live:true },
+                    { id:'arcade', ic:'🕹️', name:'560 لعبة جوال', sub:'ألعاب فورية مجانية باللمس' },
+                    { id:'platinum', ic:'🏆', name:'دليل البلاتنيوم', sub:'خطوات التروفيات وقوائم الإنجاز' },
+                    { id:'anime', ic:'🌸', name:'الأنمي والمانجا', sub:'أحدث الفصول ومواعيد الحلقات', live:true },
+                    { id:'haraj', ic:'🚗', name:'حراج والسيارات', sub:'سيارات، أجهزة، عقار', live:true },
+                    { id:'maps', ic:'🗺️', name:'قوقل ماب والخرائط', sub:'خدمات قريبة ومسارات فورية' },
+                    { id:'messages', ic:'💬', name:'الرسائل الخاصة', sub:'محادثات حراج والدعم' },
+                    { id:'owner', ic:'👑', name:'ملفي والمالك', sub:'@AlJuhaniilI + تصدير النشر' }
+                ]
+            }
+        ];
+
+        const SIBLINGS = {
+            matches:['matches','fifa','gnews','hashtags'],
+            hashtags:['hashtags','coupons','deals','news'], coupons:['hashtags','coupons','deals','news'],
+            deals:['hashtags','coupons','deals','news'], news:['hashtags','coupons','deals','news'],
+            quran:['quran','adhkar','prayer'], adhkar:['quran','adhkar','prayer'], prayer:['quran','adhkar','prayer'],
+            tools:['tools','ai','scripts'], ai:['tools','ai','scripts'], scripts:['tools','ai','scripts'],
+            gta6:['gta6','fifa','matches','gnews','arcade','platinum','anime'], fifa:['gta6','fifa','matches','gnews','arcade','platinum','anime'],
+            gnews:['gta6','fifa','matches','gnews','arcade','platinum','anime'], arcade:['gta6','fifa','gnews','arcade','platinum','anime'],
+            platinum:['gta6','fifa','gnews','arcade','platinum','anime'], anime:['gta6','fifa','gnews','arcade','platinum','anime'],
+            haraj:['haraj','stocks','maps'], stocks:['haraj','stocks','maps'], maps:['haraj','stocks','maps'],
+            messages:['messages','owner'], owner:['messages','owner']
+        };
+        const APP_META = {};
+        APP_ROWS.forEach(r => r.apps.forEach(a => APP_META[a.id] = a));
+
+        /* =====================================================================
+           D. FREE LIVE MATCHES & OPEN SPORTS CHANNELS DATA
+           ===================================================================== */
+        const INITIAL_MATCHES = [
+            { id:'m1', league:'roshn', leagueName:'دوري روشن السعودي', status:'live', min:"64'", home:'الهلال', away:'الاتحاد', sH:2, sA:1, channel:'SSC 1 المفتوحة / شاهد مجاناً', comm:'فهد العتيبي', url:'https://www.youtube.com/@ssc_sports/streams', url2:'https://shahid.mbc.net/ar/sports' },
+            { id:'m2', league:'roshn', leagueName:'دوري روشن السعودي', status:'live', min:"58'", home:'النصر', away:'الأهلي', sH:1, sA:1, channel:'SSC Extra 1 / يوتيوب SSC', comm:'عيسى الحربين', url:'https://www.youtube.com/@ssc_sports/streams', url2:'https://www.youtube.com/results?search_query=%D8%A8%D8%AB+%D9%85%D8%A8%D8%A7%D8%B4%D8%B1+%D8%A7%D9%84%D9%86%D8%B5%D8%B1+%D9%88%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A+SSC' },
+            { id:'m3', league:'euro', leagueName:'الدوري الإنجليزي الممتاز', status:'live', min:"72'", home:'ليفربول', away:'مانشستر سيتي', sH:2, sA:2, channel:'beIN SPORTS المفتوحة / بث مباشر', comm:'حفيظ دراجي', url:'https://www.youtube.com/@beINSPORTS/streams', url2:'https://www.youtube.com/results?search_query=beIN+SPORTS+Live+Stream' },
+            { id:'m4', league:'euro', leagueName:'الدوري الإسباني', status:'soon', min:'11:00 م', home:'ريال مدريد', away:'برشلونة', sH:0, sA:0, channel:'بث استوديو وتحليل مباشر مجاني', comm:'عصام الشوالي', url:'https://www.youtube.com/@beINSPORTS/streams', url2:'https://www.youtube.com/@LaLiga/streams' },
+            { id:'m5', league:'afc', leagueName:'دوري أبطال آسيا للنخبة', status:'soon', min:'9:15 م', home:'السد القطري', away:'العين الإماراتي', sH:0, sA:0, channel:'قنوات الكأس المفتوحة / أبوظبي الرياضية', comm:'خليل البلوشي', url:'https://www.youtube.com/@AlkassSportsChannels/streams', url2:'https://www.youtube.com/@ADSportsTV/streams' },
+            { id:'m6', league:'roshn', leagueName:'دوري روشن السعودي', status:'soon', min:'9:30 م', home:'الشباب', away:'القادسية', sH:0, sA:0, channel:'الرياضية السعودية KSA Sports', comm:'عبدالله الحربي', url:'https://www.youtube.com/@riyadiyatv/streams', url2:'https://www.youtube.com/@ssc_sports/streams' }
+        ];
+
+        const FREE_CHANNELS = [
+            { id:'ch1', name:'قنوات SSC الرياضية (البث المفتوح)', desc:'نقل مباشر لمباريات دوري روشن وكأس الملك والاستوديوهات التحليلية مجاناً', url:'https://www.youtube.com/@ssc_sports/streams' },
+            { id:'ch2', name:'beIN SPORTS الإخبارية والمفتوحة', desc:'بث مباشر مجاني على يوتيوب للأخبار والمباريات المنقولة على القناة المفتوحة', url:'https://www.youtube.com/@beINSPORTS/streams' },
+            { id:'ch3', name:'قنوات الكأس الرياضية (Alkass Live)', desc:'بث مباشر مفتوح 24 ساعة للبطولات الخليجية والآسيوية والمجالس الرياضية', url:'https://www.youtube.com/@AlkassSportsChannels/streams' },
+            { id:'ch4', name:'أبوظبي الرياضية (AD Sports المفتوحة)', desc:'نقل مجاني مباشر للبطولات العربية والإماراتية والآسيوية', url:'https://www.youtube.com/@ADSportsTV/streams' },
+            { id:'ch5', name:'القنوات الرياضية السعودية (KSA Sports)', desc:'بث رسمي مجاني للمسابقات السعودية والبطولات المحلية', url:'https://www.youtube.com/@riyadiyatv/streams' },
+            { id:'ch6', name:'البطولات الأوروبية والاتحاد الآسيوي (AFC)', desc:'البث الرسمي المجاني لمباريات دوري أبطال آسيا والمنتخبات عبر يوتيوب', url:'https://www.youtube.com/@TheAFCHub/streams' }
+        ];
+
+        /* =====================================================================
+           E. LIVE REAL-TIME DATA POOLS (HASHTAGS, COUPONS, DEALS, NEWS, GAMING)
+           ===================================================================== */
+        const INITIAL_HASHTAGS = [
+            { id:'ht1', tag:'#الهلال_الاتحاد', plat:'x', rank:1, vol:186400, topic:'كلاسيكو الكرة السعودية', time:'مباشر الآن', story:'تفاعل جماهيري ضخم مع مجريات الكلاسيكو في دوري روشن وتبادل روابط البث المجاني وتحليل الأهداف والفرص الخطيرة.' },
+            { id:'ht2', tag:'#موسم_الرياض', plat:'sc', rank:2, vol:118200, topic:'ترفيه', time:'منذ دقيقتين', story:'تغطيات حية ومباشرة من الزوار والمشاهير لافتتاح المناطق الترفيهية الجديدة والفعاليات الليلية في البوليفارد.' },
+            { id:'ht3', tag:'#الذكاء_الاصطناعي', plat:'x', rank:3, vol:84900, topic:'تقنية', time:'منذ 4 دقائق', story:'نقاش واسع حول إطلاق نماذج الذكاء الاصطناعي الجديدة وقدرتها على برمجة التطبيقات وصناعة المحتوى.' },
+            { id:'ht4', tag:'#تحديث_آيفون', plat:'tt', rank:4, vol:241000, topic:'تقنية', time:'منذ 6 دقائق', story:'مقاطع قصيرة تشرح المزايا المخفية في تحديث iOS الجديد وطريقة تفعيل تحسينات البطارية والكاميرا.' },
+            { id:'ht5', tag:'#تخفيضات_نهاية_الأسبوع', plat:'ig', rank:5, vol:97600, topic:'عروض', time:'منذ 8 دقائق', story:'يستعرض صناع المحتوى أقوى عروض الملابس الشتوية والشاشات وأكواد الخصم الفعالة في المتاجر.' },
+            { id:'ht6', tag:'#ملخص_مباراة_اليوم', plat:'yt', rank:6, vol:362500, topic:'رياضة', time:'منذ 10 دقائق', story:'صعود مقاطع الملخصات الرسمية والأهداف والتحليلات التكتيكية لمباريات اليوم إلى قائمة الترند.' }
+        ];
+        const LIVE_HASHTAG_DROPS = [
+            { tag:'#النصر_الأهلي', plat:'x', topic:'دوري روشن', story:'متابعة حية لأحداث القمة في دوري روشن السعودي وإشادة الجماهير بسرعة الرتم والفرص المتبادلة.' },
+            { tag:'#عروض_الشاشات', plat:'tt', topic:'تقنية وعروض', story:'مقارنات مباشرة لأفضل أسعار شاشات 4K وOLED لمتابعة المباريات والألعاب في إكسترا وأمازون ونون.' },
+            { tag:'#فيفا_26', plat:'x', topic:'ألعاب', story:'مشاركة أكواد تكتيك المحترفين وتشكيلات الفوت شامبيونز بعد التحديث الأخير لأسلوب اللعب.' },
+            { tag:'#الطقس_اليوم', plat:'sc', topic:'أخبار', story:'توقعات الأمطار والأجواء الشتوية الجميلة في مختلف مناطق المملكة وتنبيهات الأرصاد.' }
+        ];
+
+        const INITIAL_COUPONS = [
+            { id:'cp1', cat:'fashion', company:'نمشي (Namshi)', disc:'خصم 20% إضافي', code:'NM20SA', time:'فعّال الآن', note:'يشمل الملابس الرجالية والنسائية والأحذية' },
+            { id:'cp2', cat:'tech', company:'نون (Noon)', disc:'كاش باك 10% حتى 50 ر.س', code:'NOON10', time:'فعّال الآن', note:'لجميع المنتجات والإلكترونيات في السعودية' },
+            { id:'cp3', cat:'tech', company:'أمازون السعودية', disc:'خصم 15% بحد أقصى 75 ر.س', code:'AMZSA15', time:'فعّال الآن', note:'مع بطاقات مدى والبطاقات الائتمانية' },
+            { id:'cp4', cat:'food', company:'هنقرستيشن (HungerStation)', disc:'توصيل مجاني + خصم 25%', code:'HSFREE25', time:'فعّال الآن', note:'على الطلبات فوق 45 ر.س من المطاعم المختارة' },
+            { id:'cp5', cat:'food', company:'كيتا (Keeta)', disc:'خصم 50% لأول 3 طلبات', code:'KEETA50', time:'فعّال الآن', note:'توصيل مجاني بدون حد أدنى للطلب' },
+            { id:'cp6', cat:'tech', company:'إكسترا (eXtra)', disc:'خصم 10% على الشاشات', code:'EXTV10', time:'فعّال الآن', note:'ساري على شاشات 4K وOLED والأجهزة المنزلية' },
+            { id:'cp7', cat:'food', company:'جاهز (Jahez)', disc:'خصم 20 ر.س', code:'JHZ20', time:'فعّال الآن', note:'ساري على مطاعم البرجر والوجبات السريعة' },
+            { id:'cp8', cat:'fashion', company:'شي إن (SHEIN)', disc:'خصم 20% + شحن مجاني', code:'SHSA20', time:'فعّال الآن', note:'عند الشراء بقيمة 299 ر.س فأكثر' },
+            { id:'cp9', cat:'beauty', company:'نايس ون (Nice One)', disc:'خصم 10% شامل', code:'NICE10', time:'فعّال الآن', note:'على العطور العالمية ومستحضرات التجميل' }
+        ];
+        const LIVE_COUPON_DROPS = [
+            { cat:'food', company:'شاورمر (Shawarmer)', disc:'خصم 25% على الوجبات', code:'SHW25LIVE', note:'نزل للتو — ساري عبر تطبيق شاورمر' },
+            { cat:'fashion', company:'سنتربوينت (Centrepoint)', disc:'خصم 15% إضافي', code:'CP15NOW', note:'نزل للتو — للملابس الرجالية والنسائية' },
+            { cat:'tech', company:'مكتبة جرير (Jarir)', disc:'خصم 60 ر.س', code:'JRR60VIP', note:'نزل للتو — على الهواتف والشاشات' },
+            { cat:'food', company:'دومينوز بيتزا', disc:'خصم 35% بيتزا', code:'DOM35HOT', note:'نزل للتو — للطلب وقت المباريات' }
+        ];
+
+        const DEAL_CATS = [
+            { id:'men', name:'ملابس رجالية 👔' }, { id:'women', name:'ملابس نسائية 👗' },
+            { id:'tv', name:'الشاشات والتلفزيونات 📺' }, { id:'food', name:'المطاعم والتوصيل 🍔' },
+            { id:'tech', name:'الإلكترونيات 📱' }, { id:'perfume', name:'العطور والجمال ✨' }
+        ];
+        const INITIAL_DEALS = [
+            { id:'dl1', cat:'tv', store:'إكسترا (eXtra)', title:'شاشة LG OLED 65 بوصة 4K 120Hz للمباريات والألعاب', oldP:'7,499', newP:'4,899 ر.س', disc:'خصم 35%', code:'EXTV10', time:'مباشر' },
+            { id:'dl2', cat:'men', store:'نمشي (Namshi)', title:'تخفيضات الشتاء على الجاكيتات والأحذية الرياضية الرجالية', oldP:'420', newP:'219 ر.س', disc:'خصم 48%', code:'NM20SA', time:'مباشر' },
+            { id:'dl3', cat:'women', store:'أُناس / شي إن', title:'عروض الأزياء النسائية والحقائب والموسم الجديد', oldP:'350', newP:'189 ر.س', disc:'خصم 45%', code:'SHSA20', time:'مباشر' },
+            { id:'dl4', cat:'food', store:'كيتا / هنقرستيشن', title:'وجبة برجر دبل + بطاطس + مشروب وتوصيل مجاني', oldP:'48', newP:'24 ر.س', disc:'خصم 50%', code:'KEETA50', time:'مباشر' }
+        ];
+        const LIVE_DEAL_DROPS = [
+            { cat:'tv', store:'أمازون السعودية', title:'شاشة Samsung QLED 55 بوصة 4K ذكية — عرض خاطف', oldP:'3,999', newP:'2,499 ر.س', disc:'خصم 38%', code:'AMZSA15' },
+            { cat:'men', store:'ماكس فاشن (Max)', title:'طقم شتوي رجالي كامل (هودي + بنطال) قطن فاخر', oldP:'240', newP:'119 ر.س', disc:'خصم 50%', code:'MAX15' },
+            { cat:'women', store:'سنتربوينت', title:'عروض العبايات والفساتين الشتوية والحقائب النسائية', oldP:'390', newP:'195 ر.س', disc:'خصم 50%', code:'CP15NOW' },
+            { cat:'food', store:'جاهز (Jahez)', title:'بوكس الجمعات والمباريات (4 وجبات + مشروبات)', oldP:'115', newP:'69 ر.س', disc:'خصم 40%', code:'JHZ20' }
+        ];
+
+        const INITIAL_NEWS = [
+            { id:'nw1', cat:'السعودية', src:'واس', time:'مباشر الآن', title:'إطلاق حزمة خدمات رقمية جديدة لتسهيل الإجراءات الحكومية للمواطنين والمقيمين', sum:'أتمتة الطلبات وتقليص زمن الإنجاز عبر المنصات الوطنية الموحدة على مدار الساعة.' },
+            { id:'nw2', cat:'التقنية', src:'أخبار التقنية', time:'منذ 5 دقائق', title:'قفزة جديدة في أدوات الذكاء الاصطناعي التوليدي ودعم اللغة العربية', sum:'تحديثات ترفع سرعة المعالجة وتوليد الأكواد والفيديو بدقة عالية.' },
+            { id:'nw3', cat:'الرياضة', src:'الرياضية', time:'منذ 12 دقيقة', title:'مواجهات نارية في جولة نهاية الأسبوع من دوري روشن السعودي وسط حضور جماهيري كبير', sum:'قمة الهلال والاتحاد والنصر والأهلي تشعل صدارة الترتيب.' },
+            { id:'nw4', cat:'الاقتصاد', src:'الاقتصادية', time:'منذ 20 دقيقة', title:'أداء متماسك للأسهم القيادية في السوق السعودي (تاسي)', sum:'حركة تداول نشطة في قطاعات الطاقة والبنوك والاتصالات.' }
+        ];
+
+        const GAMING_NEWS = [
+            { id:'gn1', plat:'ps5', src:'PlayStation Blog', time:'مباشر الآن', title:'تحديث نظام PS5 الجديد يعزز سرعة القوائم والصوت المحيطي 3D', sum:'تحسينات ملحوظة في الأداء والدردشة الصوتية ومشاركة اللقطات بدقة 4K.' },
+            { id:'gn2', plat:'pc', src:'Steam', time:'منذ 8 دقائق', title:'تخفيضات نهاية الأسبوع على Steam تصل إلى 85% لأشهر الألعاب', sum:'عروض ضخمة على ألعاب العالم المفتوح وتقنيات رفع الإطارات DLSS وFSR.' },
+            { id:'gn3', plat:'eafc', src:'EA Sports FC', time:'منذ 15 دقيقة', title:'تحديث تكتيكات EA FC يطلق تحديات SBC جديدة وتعديلات في اللعب', sum:'تحسين استجابة المهاجمين وتحديث جوائز الفوت شامبيونز.' },
+            { id:'gn4', plat:'xbox', src:'Xbox Wire', time:'منذ 22 دقيقة', title:'إضافة 4 ألعاب ضخمة جديدة إلى Xbox Game Pass اليوم', sum:'متاحة للتحميل الفوري واللعب السحابي على الكونسول والـ PC.' },
+            { id:'gn5', plat:'ps5', src:'PS Plus', time:'منذ 30 دقيقة', title:'الألعاب المجانية الشهرية لمشتركي PlayStation Plus متاحة الآن', sum:'3 ألعاب كاملة تشمل مغامرات سينمائية وسباقات جماعية.' },
+            { id:'gn6', plat:'pc', src:'NVIDIA & AMD', time:'منذ 40 دقيقة', title:'تعريفات كروت الشاشة الجديدة ترفع الأداء 18% في الألعاب التنافسية', sum:'تقليل زمن الاستجابة ودعم توليد الإطارات بسلاسة أعلى.' }
+        ];
+
+        /* =====================================================================
+           F. QURAN (114 SURAHS + 8 RECITERS), ADHKAR, PRAYER, 50M UNIQUE TOOLS
+           ===================================================================== */
+        const RECITERS = [
+            { id:'afs', name:'مشاري راشد العفاسي', base:'https://server8.mp3quran.net/afs/' },
+            { id:'maher', name:'ماهر المعيقلي', base:'https://server12.mp3quran.net/maher/' },
+            { id:'yasser', name:'ياسر الدوسري', base:'https://server11.mp3quran.net/yasser/' },
+            { id:'shur', name:'سعود الشريم', base:'https://server7.mp3quran.net/shur/' },
+            { id:'sds', name:'عبدالرحمن السديس', base:'https://server11.mp3quran.net/sds/' },
+            { id:'basit', name:'عبدالباسط عبدالصمد', base:'https://server7.mp3quran.net/basit/' },
+            { id:'gmd', name:'سعد الغامدي', base:'https://server7.mp3quran.net/s_gmd/' },
+            { id:'ajm', name:'أحمد بن علي العجمي', base:'https://server10.mp3quran.net/ajm/' }
+        ];
+        const RAW_SURAHS = [
+            "الفاتحة|مكية|7","البقرة|مدنية|286","آل عمران|مدنية|200","النساء|مدنية|176","المائدة|مدنية|120","الأنعام|مكية|165","الأعراف|مكية|206","الأنفال|مدنية|75","التوبة|مدنية|129","يونس|مكية|109",
+            "هود|مكية|123","يوسف|مكية|111","الرعد|مدنية|43","إبراهيم|مكية|52","الحجر|مكية|99","النحل|مكية|128","الإسراء|مكية|111","الكهف|مكية|110","مريم|مكية|98","طه|مكية|135",
+            "الأنبياء|مكية|112","الحج|مدنية|78","المؤمنون|مكية|118","النور|مدنية|64","الفرقان|مكية|77","الشعراء|مكية|227","النمل|مكية|93","القصص|مكية|88","العنكبوت|مكية|69","الروم|مكية|60",
+            "لقمان|مكية|34","السجدة|مكية|30","الأحزاب|مدنية|73","سبأ|مكية|54","فاطر|مكية|45","يس|مكية|83","الصافات|مكية|182","ص|مكية|88","الزمر|مكية|75","غافر|مكية|85",
+            "فصلت|مكية|54","الشورى|مكية|53","الزخرف|مكية|89","الدخان|مكية|59","الجاثية|مكية|37","الأحقاف|مكية|35","محمد|مدنية|38","الفتح|مدنية|29","الحجرات|مدنية|18","ق|مكية|45",
+            "الذاريات|مكية|60","الطور|مكية|49","النجم|مكية|62","القمر|مكية|55","الرحمن|مدنية|78","الواقعة|مكية|96","الحديد|مدنية|29","المجادلة|مدنية|22","الحشر|مدنية|24","الممتحنة|مدنية|13",
+            "الصف|مدنية|14","الجمعة|مدنية|11","المنافقون|مدنية|11","التغابن|مدنية|18","الطلاق|مدنية|12","التحريم|مدنية|12","الملك|مكية|30","القلم|مكية|52","الحاقة|مكية|52","المعارج|مكية|44",
+            "نوح|مكية|28","الجن|مكية|28","المزمل|مكية|20","المدثر|مكية|56","القيامة|مكية|40","الإنسان|مدنية|31","المرسلات|مكية|50","النبأ|مكية|40","النازعات|مكية|46","عبس|مكية|42",
+            "التكوير|مكية|29","الانفطار|مكية|19","المطففين|مكية|36","الانشقاق|مكية|25","البروج|مكية|22","الطارق|مكية|17","الأعلى|مكية|19","الغاشية|مكية|26","الفجر|مكية|30","البلد|مكية|20",
+            "الشمس|مكية|15","الليل|مكية|21","الضحى|مكية|11","الشرح|مكية|8","التين|مكية|8","العلق|مكية|19","القدر|مكية|5","البينة|مدنية|8","الزلزلة|مدنية|8","العاديات|مكية|11",
+            "القارعة|مكية|11","التكاثر|مكية|8","العصر|مكية|3","الهمزة|مكية|9","الفيل|مكية|5","قريش|مكية|4","الماعون|مكية|7","الكوثر|مكية|3","الكافرون|مكية|6","النصر|مدنية|3",
+            "المسد|مكية|5","الإخلاص|مكية|4","الفلق|مكية|5","الناس|مكية|6"
+        ];
+        const SURAHS = RAW_SURAHS.map((r, i) => { const [name, type, ayahs] = r.split('|'); return { num: i + 1, name, type, ayahs: +ayahs }; });
+        const OFFLINE_SURAHS = {
+            1: ["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ","الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ","الرَّحْمَٰنِ الرَّحِيمِ","مَالِكِ يَوْمِ الدِّينِ","إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ","اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ","صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ"],
+            112: ["قُلْ هُوَ اللَّهُ أَحَدٌ","اللَّهُ الصَّمَدُ","لَمْ يَلِدْ وَلَمْ يُولَدْ","وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ"],
+            113: ["قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ","مِن شَرِّ مَا خَلَقَ","وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ","وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ","وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ"],
+            114: ["قُلْ أَعُوذُ بِرَبِّ النَّاسِ","مَلِكِ النَّاسِ","إِلَٰهِ النَّاسِ","مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ","الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ","مِنَ الْجِنَّةِ وَالنَّاسِ"]
+        };
+
+        const ADHKAR_CATS = [
+            { id:'morning', name:'🌅 أذكار الصباح', items:[
+                { id:'m1', text:'اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ...', count:1, note:'آية الكرسي — مرة واحدة' },
+                { id:'m2', text:'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ.', count:1, note:'مرة واحدة صباحاً' },
+                { id:'m3', text:'بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.', count:3, note:'ثلاث مرات' },
+                { id:'m4', text:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.', count:100, note:'مائة مرة' }
+            ]},
+            { id:'evening', name:'🌇 أذكار المساء', items:[
+                { id:'e1', text:'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ.', count:1, note:'مرة واحدة مساءً' },
+                { id:'e2', text:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.', count:3, note:'ثلاث مرات' }
+            ]},
+            { id:'prayer', name:'🕌 بعد الصلاة', items:[
+                { id:'p1', text:'أَسْتَغْفِرُ اللَّهَ (ثَلاَثاً) اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالإِكْرَامِ.', count:1, note:'بعد السلام' },
+                { id:'p2', text:'سُبْحَانَ اللَّهِ (33)، وَالْحَمْدُ لِلَّهِ (33)، وَاللَّهُ أَكْبَرُ (33).', count:99, note:'التسبيح بعد الصلاة' }
+            ]},
+            { id:'sleep', name:'🌙 أذكار النوم', items:[
+                { id:'s1', text:'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.', count:1, note:'عند النوم' }
+            ]}
+        ];
+
+        const PRAYER_CITIES = [
+            { id:'yanbu', name:'ينبع', fajr:'05:31', sunrise:'06:53', dhuhr:'12:23', asr:'15:29', maghrib:'17:49', isha:'19:19' },
+            { id:'madinah', name:'المدينة المنورة', fajr:'05:26', sunrise:'06:48', dhuhr:'12:18', asr:'15:24', maghrib:'17:44', isha:'19:14' },
+            { id:'riyadh', name:'الرياض', fajr:'05:06', sunrise:'06:28', dhuhr:'11:51', asr:'14:53', maghrib:'17:10', isha:'18:40' },
+            { id:'makkah', name:'مكة المكرمة', fajr:'05:25', sunrise:'06:45', dhuhr:'12:18', asr:'15:26', maghrib:'17:47', isha:'19:17' },
+            { id:'jeddah', name:'جدة', fajr:'05:28', sunrise:'06:48', dhuhr:'12:21', asr:'15:29', maghrib:'17:50', isha:'19:20' },
+            { id:'dammam', name:'الدمام', fajr:'04:53', sunrise:'06:16', dhuhr:'11:37', asr:'14:37', maghrib:'16:54', isha:'18:24' }
+        ];
+
+        /* 100% CLEAN DOMAINS — ZERO TAXES & ZERO INVOICES */
+        const MEGA_DOMAINS = [
+            { id:0, ic:'💼', name:'الأعمال والمشاريع', count:'5,000,000', samples:['صانع السيرة الذاتية الاحترافية','تقسيم القطّة والمصاريف','حاسبة هامش الربح ونقطة التعادل','مكافأة نهاية الخدمة والرواتب'], subs:['السيرة الذاتية والتوظيف','المشاريع والهوامش','التمويل والأقساط','الرواتب ونهاية الخدمة','التجارة الإلكترونية','العملات والصرف','الاستثمار والعائد','العقار والادخار','المخزون والتشغيل','الميزانية الشخصية'] },
+            { id:1, ic:'🎓', name:'الدراسة والعلوم', count:'5,000,000', samples:['حاسبة المعدل التراكمي والموزونة','مؤقت بومودورو للتركيز','الآلة الحاسبة العلمية','التفقيط (تحويل الأرقام لحروف)'], subs:['المعدل والموزونة','الفيزياء','الكيمياء','الكهرباء','الفلك','الأحياء','الجغرافيا','التفقيط','المذاكرة','المختبر'] },
+            { id:2, ic:'⚖️', name:'تحويل الوحدات', count:'5,000,000', samples:['محول الطول والمسافة','محول الكتلة والوزن','محول درجات الحرارة','محول البيانات الرقمية'], subs:['الطول','الوزن','الحرارة','المساحة','الحجم','السرعة','الضغط','الطاقة','البيانات','التردد'] },
+            { id:3, ic:'✍️', name:'النصوص والمحتوى', count:'5,000,000', samples:['مقسّم ثريد منصة X','إزالة التشكيل وتنقية النص','عداد الكلمات والحروف','مستخرج الروابط'], subs:['الثريد والسوشيال','تنقية العربية','تحليل النصوص','المقارنة Diff','استخراج البيانات','مولدات النصوص','نصوص المطورين','القوافي','التشفير النصي','الإملاء'] },
+            { id:4, ic:'⏰', name:'الوقت والخدمات', count:'5,000,000', samples:['محول التاريخ الهجري والميلادي','واتساب بدون حفظ الرقم','مولد رموز QR','حاسبة العمر والزكاة'], subs:['الهجري والميلادي','التواصل المباشر','رموز QR','الأعمار والمدد','الزكاة','فروق التوقيت','الرحلات','الصيانة','المنزل','العد التنازلي'] },
+            { id:5, ic:'🎨', name:'الصور والتصميم', count:'5,000,000', samples:['ضغط الصور الذكي','محول HEX / RGB / HSL','فاحص تباين WCAG','مولد تدرجات CSS'], subs:['ضغط الصور','الأبعاد والقص','الفلاتر','أنظمة الألوان','التباين','تدرجات CSS','لوحات الألوان','الأيقونات','الطمس','العرض'] },
+            { id:6, ic:'🔐', name:'الأمان والخصوصية', count:'5,000,000', samples:['مولد كلمات مرور قوية','حاسبة البصمة SHA-256','تشفير النصوص','منظف الروابط'], subs:['كلمات المرور','SHA-256','التشفير','رموز 2FA','تنظيف الروابط','مولد UUID','فحص القوة','إخفاء البيانات','فحص الملفات','معلومات الجهاز'] },
+            { id:7, ic:'💻', name:'البرمجة والبيانات', count:'5,000,000', samples:['منسّق ومختبر JSON','مشفر Base64','مختبر Regex','محول الأنظمة العددية'], subs:['JSON','CSV','Base64','الأنظمة العددية','Regex','الشبكات IP','Unix/Cron','تنسيق الأكواد','البيانات الوهمية','HTTP'] },
+            { id:8, ic:'📐', name:'الرياضيات والهندسة', count:'5,000,000', samples:['حاسبة النسب المئوية','حلال المعادلات التربيعية','الإحصاء والانحراف','مساحات الأشكال'], subs:['النسب المئوية','المعادلات','الإحصاء','المساحات','الحجوم','المثلثات','المصفوفات','الأعداد الأولية','المتتاليات','التحويلات'] },
+            { id:9, ic:'🏃', name:'الصحة والترفيه', count:'5,000,000', samples:['حاسبة BMI والسعرات','عجلة الحظ العشوائية','احتياج الماء اليومي','توزيع الماكروز'], subs:['BMI والوزن','السعرات','الماء والماكروز','نبض القلب','النوم','عجلة الحظ','الترددات','اختبار السرعة','الألغاز','الأفكار'] }
+        ];
+
+        const AI_SECTIONS = [
+            { id:'ai1', ic:'💬', name:'المحادثة والبحث الذكي', tools:['Google Gemini','ChatGPT (OpenAI)','Claude 3.7','Grok (xAI)','DeepSeek R1','Perplexity AI','Microsoft Copilot'] },
+            { id:'ai2', ic:'🖼️', name:'توليد الصور والتصميم', tools:['Nano Banana','Midjourney v6','Ideogram 2.0','Leonardo AI','Adobe Firefly','FLUX.1 Pro','Recraft V3'] },
+            { id:'ai3', ic:'🎬', name:'الفيديو والمونتاج', tools:['Google Veo / Flow','OpenAI Sora','Runway Gen-3','Kling AI','Hailuo Minimax','HeyGen','CapCut AI'] },
+            { id:'ai4', ic:'🎵', name:'الصوت والموسيقى', tools:['ElevenLabs','Suno AI','Udio','OpenAI Whisper','Adobe Podcast','Murf AI','LALAL.AI'] },
+            { id:'ai5', ic:'👨‍💻', name:'البرمجة وبناء التطبيقات', tools:['Cursor AI','Bolt.new','v0 by Vercel','Lovable','GitHub Copilot','Windsurf','Replit Agent'] },
+            { id:'ai6', ic:'📚', name:'الدراسة والإنتاجية', tools:['NotebookLM','Gamma Slides','Notion AI','Napkin AI','Consensus','Quizlet AI','Otter.ai'] }
+        ];
+
+        const INITIAL_SCRIPTS = [
+            { cat:'📱 اختصارات آيفون iOS', title:'تحميل الفيديو بدون علامة مائية', code:'Shortcut: Get URLs from Input -> Fetch API -> Save to Photo Album' },
+            { cat:'🐍 Python', title:'تنظيم ملفات PDF تلقائياً', code:'import os, shutil\nfor f in os.listdir("."):\n    if f.endswith(".pdf"): shutil.move(f, "PDFs/")' },
+            { cat:'🌐 JavaScript', title:'استخراج جميع الروابط من الصفحة', code:'copy([...document.querySelectorAll("a")].map(a=>a.href).filter(Boolean).join("\\n"))' },
+            { cat:'🖥️ PowerShell', title:'تنظيف الملفات المؤقتة وتسريع ويندوز', code:'Remove-Item -Path "$env:TEMP\\*" -Recurse -Force -ErrorAction SilentlyContinue' },
+            { cat:'📊 Excel', title:'استخراج الاسم الأول من الاسم الكامل بالعربي', code:'=LEFT(A2, FIND(" ", A2&" ")-1)' },
+            { cat:'🤖 بوتات ديسكورد وتيليجرام', title:'رسالة ترحيب تلقائية (Discord.js)', code:'client.on("guildMemberAdd", m => m.guild.systemChannel?.send(`أهلاً ${m}!`));' }
+        ];
+
+        /* =====================================================================
+           G. GTA 6, 22 FIFA FORMATIONS, 560 GAMES, PLATINUM, ANIME, HARAJ, STOCKS
+           ===================================================================== */
+        const GTA6_PINS = [
+            { id:'gp1', x:76, y:44, label:'🔫 قاذف البلازما', loc:'شاطئ فايس بيتش (Vice Beach)', desc:'سلاح نادر مخبأ داخل قبو السفينة المهجورة شرق الشاطئ؛ يدمر المركبات المدرعة بضربتين.' },
+            { id:'gp2', x:42, y:32, label:'🏎️ Pegassi Torero XO', loc:'وسط فايس سيتي (Downtown)', desc:'سيارة خارقة متوقفة في الطابق العلوي لموقف فندق النيون بعد منتصف الليل.' },
+            { id:'gp3', x:26, y:62, label:'🐊 لغز مستنقعات Grassrivers', loc:'مستنقعات Grassrivers', desc:'مكان ظهور الوحش الأسطوري والحقيبة السرية التي تحتوي على 250,000$ وخريطة الكنز.' },
+            { id:'gp4', x:52, y:22, label:'🏠 المخبأ السري الشمالي', loc:'مرتفعات Port Gellhorn', desc:'مخبأ آمن يضم مستودع أسلحة كامل ومهبط مروحيات لإزالة نجوم الشرطة فوراً.' },
+            { id:'gp5', x:34, y:76, label:'🎯 قناصة M99 الحرارية', loc:'جزر Leonida Keys', desc:'فوق برج المراقبة الساحلي الجنوبي؛ مزودة بمنظار ليلي وحراري فائق الدقة.' },
+            { id:'gp6', x:58, y:54, label:'🛸 إشارة الفضائيين', loc:'قاعدة ليونيدا الجوية', desc:'تظهر مركبة غامضة في السماء الساعة 3:00 فجراً أثناء العواصف الرعدية.' }
+        ];
+        const GTA6_WEAPONS = [
+            { name:'بندقية Carbine Rifle Mk III', dmg:88, loc:'Ammu-Nation الرئيسي', desc:'سلاح متوازن فائق الدقة مزود بكاتم صوت ومنظار ليزر.' },
+            { name:'قاذف Homing Launcher Pro', dmg:99, loc:'مطار Port Gellhorn', desc:'يتتبع المروحيات والزوارق السريعة تلقائياً.' },
+            { name:'مسدس Golden Desert Eagle', dmg:84, loc:'قصر Vice Beach', desc:'قوة إيقاف هائلة من طلقة واحدة بنقوش ذهبية.' },
+            { name:'قناصة Thermal Sniper M99', dmg:96, loc:'برج Leonida Keys', desc:'تكشف الأعداء خلف الجدران والدخان بالرؤية الحرارية.' }
+        ];
+        const GTA6_SECRETS = [
+            { title:'التبديل الفوري بين جيسون ولوسيا', desc:'اضغط مطولاً على زر التبديل للتنقل اللحظي وتنفيذ كمائن مزدوجة.' },
+            { title:'تغيير لوحة السيارة لإسقاط المطاردة', desc:'تغيير اللوحة في ورش Leonida Customs يخفض النجوم فوراً.' }
+        ];
+
+        const STAR_PLAYERS = [
+            { name:'مبابي', pos:'ST', ovr:91 }, { name:'فينيسيوس', pos:'LW', ovr:90 }, { name:'هالاند', pos:'ST', ovr:91 },
+            { name:'بيلينجهام', pos:'CAM', ovr:90 }, { name:'صلاح', pos:'RW', ovr:89 }, { name:'رودري', pos:'CDM', ovr:91 },
+            { name:'دي بروين', pos:'CM', ovr:90 }, { name:'فالفيردي', pos:'CM', ovr:88 }, { name:'لامين يامال', pos:'RW', ovr:86 },
+            { name:'نيكو ويليامز', pos:'LW', ovr:86 }, { name:'بيدري', pos:'CM', ovr:87 }, { name:'جريزمان', pos:'CAM', ovr:88 },
+            { name:'ديمبيلي', pos:'RW', ovr:86 }, { name:'ثيو هيرنانديز', pos:'LB', ovr:87 }, { name:'ساليبا', pos:'CB', ovr:87 },
+            { name:'فان دايك', pos:'CB', ovr:89 }, { name:'روديجر', pos:'CB', ovr:88 }, { name:'باستوني', pos:'CB', ovr:87 },
+            { name:'حكيمي', pos:'RB', ovr:86 }, { name:'كارفاخال', pos:'RB', ovr:86 }, { name:'كورتوا', pos:'GK', ovr:89 },
+            { name:'ماينان', pos:'GK', ovr:87 }, { name:'أليسون', pos:'GK', ovr:89 }, { name:'باريلا', pos:'CM', ovr:87 },
+            { name:'لياو', pos:'LW', ovr:87 }, { name:'لاوتارو', pos:'ST', ovr:89 }, { name:'كانتي', pos:'CDM', ovr:86 },
+            { name:'سون', pos:'LW', ovr:87 }, { name:'ساكا', pos:'RW', ovr:87 }, { name:'بالمر', pos:'CAM', ovr:86 },
+            { name:'فودين', pos:'CAM', ovr:88 }, { name:'رايس', pos:'CDM', ovr:87 }, { name:'كريستيانو', pos:'ST', ovr:90 },
+            { name:'ميسي', pos:'RW', ovr:90 }, { name:'نيمار', pos:'LW', ovr:88 }, { name:'سالم الدوسري', pos:'LW', ovr:84 },
+            { name:'الظاهرة R9', pos:'ST', ovr:94, icon:true }, { name:'بيليه', pos:'CAM', ovr:95, icon:true },
+            { name:'زيدان', pos:'CAM', ovr:94, icon:true }, { name:'رونالدينهو', pos:'LW', ovr:93, icon:true },
+            { name:'مالديني', pos:'CB', ovr:92, icon:true }, { name:'خولييت', pos:'CM', ovr:90, icon:true }
+        ];
+        const base11 = (p) => p.map(x => ({ pos:x[0], x:x[1], y:x[2], name:x[3], ovr:x[4], role:x[5], icon:!!x[6] }));
+        const FIFA_FORMATIONS = [
+            { id:'f1', cat:'meta', code:'p#8kL2xQ9vM1', name:'4-2-1-3 (ميتا المحترفين 2026)', badge:'الأقوى في الفوت', players:base11([['ST',50,14,'مبابي',91,'مهاجم'],['LW',18,21,'فينيسيوس',90,'جناح'],['RW',82,21,'صلاح',89,'جناح'],['CAM',50,34,'بيلينجهام',90,'صانع'],['CDM',35,52,'رودري',91,'محور'],['CDM',65,52,'فالفيردي',88,'محور'],['LB',15,72,'ثيو هيرنانديز',87,'ظهير'],['CB',38,75,'فان دايك',89,'مدافع'],['CB',62,75,'ساليبا',87,'مدافع'],['RB',85,72,'حكيمي',86,'ظهير'],['GK',50,91,'كورتوا',89,'حارس']]) },
+            { id:'f2', cat:'meta', code:'t#4mN9wP7zR2', name:'4-3-1-2 (تيكي تاكا الحديثة)', badge:'اختراق عمق', players:base11([['ST',37,15,'مبابي',91,'قناص'],['ST',63,15,'هالاند',91,'محطة'],['CAM',50,32,'دي بروين',90,'صانع'],['CM',24,49,'بيدري',87,'وسط'],['CM',50,53,'رودري',91,'محور'],['CM',76,49,'باريلا',87,'وسط'],['LB',15,72,'ثيو هيرنانديز',87,'ظهير'],['CB',38,75,'روديجر',88,'مدافع'],['CB',62,75,'باستوني',87,'مدافع'],['RB',85,72,'كارفاخال',86,'ظهير'],['GK',50,91,'أليسون',89,'حارس']]) },
+            { id:'f3', cat:'hybrid', code:'h#7xF3iT8nQ5', name:'4-4-2 (2 CDM) — مكس فرنسي إيطالي', badge:'هجين متوازن', players:base11([['ST',38,16,'مبابي',91,'مهاجم'],['ST',62,16,'لاوتارو',89,'مهاجم'],['LM',16,36,'لياو',87,'جناح'],['CDM',38,52,'باريلا',87,'محور'],['CDM',62,52,'كانتي',86,'محور'],['RM',84,36,'ديمبيلي',86,'جناح'],['LB',15,72,'ثيو هيرنانديز',87,'ظهير'],['CB',38,75,'ساليبا',87,'مدافع'],['CB',62,75,'باستوني',87,'مدافع'],['RB',85,72,'حكيمي',86,'ظهير'],['GK',50,91,'ماينان',87,'حارس']]) },
+            { id:'f4', cat:'hybrid', code:'s#2wE9rT4yU1', name:'4-3-3 (4) — هجوم فرنسي ووسط إسباني', badge:'هجوم ناري', players:base11([['ST',50,14,'جريزمان',88,'مهاجم'],['LW',18,21,'نيكو ويليامز',86,'جناح'],['RW',82,21,'لامين يامال',86,'جناح'],['CAM',50,35,'بيلينجهام',90,'صانع'],['CM',32,52,'بيدري',87,'وسط'],['CM',68,52,'رودري',91,'ارتكاز'],['LB',15,72,'ثيو هيرنانديز',87,'ظهير'],['CB',38,75,'روديجر',88,'مدافع'],['CB',62,75,'ساليبا',87,'مدافع'],['RB',85,72,'كارفاخال',86,'ظهير'],['GK',50,91,'كورتوا',89,'حارس']]) },
+            { id:'f5', cat:'classic', code:'c#5vB8nM3kL9', name:'4-4-2 Flat الكلاسيكية', badge:'متوازنة', players:base11([['ST',38,16,'هالاند',91,'مهاجم'],['ST',62,16,'مبابي',91,'مهاجم'],['LM',15,42,'سون',87,'وسط'],['CM',38,48,'دي بروين',90,'صانع'],['CM',62,48,'رايس',87,'محور'],['RM',85,42,'ساكا',87,'وسط'],['LB',15,72,'ثيو هيرنانديز',87,'ظهير'],['CB',38,75,'فان دايك',89,'مدافع'],['CB',62,75,'ساليبا',87,'مدافع'],['RB',85,72,'حكيمي',86,'ظهير'],['GK',50,91,'أليسون',89,'حارس']]) },
+            { id:'f6', cat:'classic', code:'g#1aS4dF7gH2', name:'4-3-3 (2) الارتكاز', badge:'استحواذ', players:base11([['ST',50,15,'هالاند',91,'مهاجم'],['LW',18,22,'فينيسيوس',90,'جناح'],['RW',82,22,'صلاح',89,'جناح'],['CM',30,43,'بيلينجهام',90,'وسط'],['CM',70,43,'فالفيردي',88,'وسط'],['CDM',50,56,'رودري',91,'ارتكاز'],['LB',15,73,'ثيو هيرنانديز',87,'ظهير'],['CB',38,76,'فان دايك',89,'مدافع'],['CB',62,76,'روديجر',88,'مدافع'],['RB',85,73,'كارفاخال',86,'ظهير'],['GK',50,91,'كورتوا',89,'حارس']]) },
+            { id:'f7', cat:'classic', code:'p#9zX6cV3bN8', name:'4-3-3 (5) المهاجم الوهمي', badge:'تيكي تاكا', players:base11([['CF',50,24,'ميسي',90,'وهمي'],['LW',18,20,'نيمار',88,'جناح'],['RW',82,20,'لامين يامال',86,'جناح'],['CM',30,44,'بيدري',87,'وسط'],['CM',70,44,'دي بروين',90,'وسط'],['CDM',50,57,'رودري',91,'ارتكاز'],['LB',15,73,'ثيو هيرنانديز',87,'ظهير'],['CB',38,76,'فان دايك',89,'مدافع'],['CB',62,76,'باستوني',87,'مدافع'],['RB',85,73,'حكيمي',86,'ظهير'],['GK',50,91,'أليسون',89,'حارس']]) },
+            { id:'f8', cat:'meta', code:'m#3qW6eR9tY4', name:'4-2-3-1 الضيقة', badge:'تكتيك البطولات', players:base11([['ST',50,14,'مبابي',91,'مهاجم'],['LAM',26,32,'فينيسيوس',90,'صانع'],['CAM',50,34,'بالمر',86,'صانع'],['RAM',74,32,'صلاح',89,'صانع'],['CDM',36,53,'رايس',87,'محور'],['CDM',64,53,'فالفيردي',88,'محور'],['LB',15,73,'ثيو هيرنانديز',87,'ظهير'],['CB',38,76,'فان دايك',89,'مدافع'],['CB',62,76,'ساليبا',87,'مدافع'],['RB',85,73,'حكيمي',86,'ظهير'],['GK',50,91,'كورتوا',89,'حارس']]) },
+            { id:'f9', cat:'hybrid', code:'e#6uI2oP8aS4', name:'4-2-3-1 (2) الدوري الإنجليزي', badge:'البريميرليغ', players:base11([['ST',50,14,'هالاند',91,'مهاجم'],['LM',16,33,'سون',87,'جناح'],['CAM',50,34,'فودين',88,'صانع'],['RM',84,33,'ساكا',87,'جناح'],['CDM',36,53,'رودري',91,'ارتكاز'],['CDM',64,53,'رايس',87,'محور'],['LB',15,73,'ثيو هيرنانديز',87,'ظهير'],['CB',38,76,'فان دايك',89,'مدافع'],['CB',62,76,'ساليبا',87,'مدافع'],['RB',85,73,'حكيمي',86,'ظهير'],['GK',50,91,'أليسون',89,'حارس']]) },
+            { id:'f10', cat:'meta', code:'h#4dF8gH1jK6', name:'4-4-1-1 (2) الضغط العالي', badge:'تحولات سريعة', players:base11([['ST',50,14,'مبابي',91,'مهاجم'],['CAM',50,29,'جريزمان',88,'مهاجم ثانٍ'],['LM',16,43,'فينيسيوس',90,'وسط'],['CM',38,51,'بيلينجهام',90,'وسط'],['CM',62,51,'فالفيردي',88,'وسط'],['RM',84,43,'صلاح',89,'وسط'],['LB',15,73,'ثيو هيرنانديز',87,'ظهير'],['CB',38,76,'روديجر',88,'مدافع'],['CB',62,76,'ساليبا',87,'مدافع'],['RB',85,73,'حكيمي',86,'ظهير'],['GK',50,91,'كورتوا',89,'حارس']]) },
+            { id:'f11', cat:'classic', code:'x#8zC5vB2nM7', name:'4-3-2-1 شجرة عيد الميلاد', badge:'كلاسيك', players:base11([['ST',50,14,'مبابي',91,'مهاجم'],['CF',30,25,'فينيسيوس',90,'مهاجم'],['CF',70,25,'صلاح',89,'مهاجم'],['CM',26,48,'بيلينجهام',90,'وسط'],['CM',50,52,'رودري',91,'محور'],['CM',74,48,'فالفيردي',88,'وسط'],['LB',15,73,'ثيو هيرنانديز',87,'ظهير'],['CB',38,76,'فان دايك',89,'مدافع'],['CB',62,76,'ساليبا',87,'مدافع'],['RB',85,73,'كارفاخال',86,'ظهير'],['GK',50,91,'كورتوا',89,'حارس']]) },
+            { id:'f12', cat:'classic', code:'d#2lK5jH8gF1', name:'4-1-2-1-2 (2) الماسية الضيقة', badge:'تاريخية', players:base11([['ST',37,15,'مبابي',91,'مهاجم'],['ST',63,15,'كريستيانو',90,'مهاجم'],['CAM',50,31,'ميسي',90,'صانع'],['CM',30,46,'دي بروين',90,'وسط'],['CM',70,46,'فالفيردي',88,'وسط'],['CDM',50,60,'كانتي',86,'محور'],['LB',15,74,'ثيو هيرنانديز',87,'ظهير'],['CB',38,76,'فان دايك',89,'مدافع'],['CB',62,76,'روديجر',88,'مدافع'],['RB',85,74,'حكيمي',86,'ظهير'],['GK',50,91,'كورتوا',89,'حارس']]) },
+            { id:'f13', cat:'classic', code:'w#7qA4zX1sW8', name:'4-1-2-1-2 العريضة', badge:'أطراف سريعة', players:base11([['ST',37,15,'هالاند',91,'مهاجم'],['ST',63,15,'مبابي',91,'مهاجم'],['CAM',50,32,'بالمر',86,'صانع'],['LM',16,44,'سالم الدوسري',84,'جناح'],['RM',84,44,'صلاح',89,'جناح'],['CDM',50,58,'رودري',91,'ارتكاز'],['LB',15,74,'ثيو هيرنانديز',87,'ظهير'],['CB',38,76,'فان دايك',89,'مدافع'],['CB',62,76,'ساليبا',87,'مدافع'],['RB',85,74,'حكيمي',86,'ظهير'],['GK',50,91,'أليسون',89,'حارس']]) },
+            { id:'f14', cat:'meta', code:'a#5eD2cR8fV4', name:'4-2-2-2 الهجوم المزدوج', badge:'ضغط هجومي', players:base11([['ST',37,15,'مبابي',91,'مهاجم'],['ST',63,15,'هالاند',91,'مهاجم'],['LAM',24,33,'نيمار',88,'صانع'],['RAM',76,33,'ميسي',90,'صانع'],['CDM',37,54,'كانتي',86,'محور'],['CDM',63,54,'رودري',91,'محور'],['LB',15,74,'ثيو هيرنانديز',87,'ظهير'],['CB',38,76,'فان دايك',89,'مدافع'],['CB',62,76,'ساليبا',87,'مدافع'],['RB',85,74,'حكيمي',86,'ظهير'],['GK',50,91,'ماينان',87,'حارس']]) },
+            { id:'f15', cat:'classic', code:'m#9tG6yH3uJ7', name:'4-5-1 الوسط الخماسي', badge:'سيطرة', players:base11([['ST',50,14,'هالاند',91,'مهاجم'],['LAM',33,30,'بيلينجهام',90,'صانع'],['RAM',67,30,'دي بروين',90,'صانع'],['LM',15,44,'فينيسيوس',90,'جناح'],['CM',50,50,'رودري',91,'محور'],['RM',85,44,'ساكا',87,'جناح'],['LB',15,74,'ثيو هيرنانديز',87,'ظهير'],['CB',38,76,'فان دايك',89,'مدافع'],['CB',62,76,'ساليبا',87,'مدافع'],['RB',85,74,'حكيمي',86,'ظهير'],['GK',50,91,'أليسون',89,'حارس']]) },
+            { id:'f16', cat:'meta', code:'o#1xZ4cV7bN2', name:'4-2-4 الهجوم الكاسح', badge:'لقلب النتيجة', players:base11([['ST',38,14,'مبابي',91,'مهاجم'],['ST',62,14,'هالاند',91,'مهاجم'],['LW',16,23,'فينيسيوس',90,'جناح'],['RW',84,23,'صلاح',89,'جناح'],['CM',37,50,'بيلينجهام',90,'وسط'],['CM',63,50,'فالفيردي',88,'وسط'],['LB',15,74,'ثيو هيرنانديز',87,'ظهير'],['CB',38,76,'فان دايك',89,'مدافع'],['CB',62,76,'روديجر',88,'مدافع'],['RB',85,74,'حكيمي',86,'ظهير'],['GK',50,91,'كورتوا',89,'حارس']]) },
+            { id:'f17', cat:'classic', code:'i#6pO3iU9yT5', name:'3-5-2 الكتيناتشو الإيطالي', badge:'إيطالي', players:base11([['ST',38,15,'لاوتارو',89,'مهاجم'],['ST',62,15,'مبابي',91,'مهاجم'],['CAM',50,31,'دي بروين',90,'صانع'],['LM',13,46,'ثيو هيرنانديز',87,'طرف'],['CDM',38,52,'باريلا',87,'محور'],['CDM',62,52,'رودري',91,'محور'],['RM',87,46,'حكيمي',86,'طرف'],['CB',26,75,'باستوني',87,'مدافع'],['CB',50,77,'فان دايك',89,'مدافع'],['CB',74,75,'ساليبا',87,'مدافع'],['GK',50,91,'كورتوا',89,'حارس']]) },
+            { id:'f18', cat:'meta', code:'r#3eW6qA9zX2', name:'3-4-2-1 ثلاثي الدفاع الحديث', badge:'مرنة', players:base11([['ST',50,14,'هالاند',91,'مهاجم'],['CF',32,27,'فودين',88,'صانع'],['CF',68,27,'بالمر',86,'صانع'],['LM',13,47,'ثيو هيرنانديز',87,'طرف'],['CM',38,51,'رودري',91,'محور'],['CM',62,51,'بيلينجهام',90,'وسط'],['RM',87,47,'ساكا',87,'طرف'],['CB',26,75,'باستوني',87,'مدافع'],['CB',50,77,'فان دايك',89,'مدافع'],['CB',74,75,'ساليبا',87,'مدافع'],['GK',50,91,'أليسون',89,'حارس']]) },
+            { id:'f19', cat:'classic', code:'t#8yU5iO2pL9', name:'3-4-1-2 الضغط الثلاثي', badge:'هجومية', players:base11([['ST',38,15,'مبابي',91,'مهاجم'],['ST',62,15,'جريزمان',88,'مهاجم'],['CAM',50,31,'بيلينجهام',90,'صانع'],['LM',14,46,'لياو',87,'وسط'],['CM',38,52,'فالفيردي',88,'محور'],['CM',62,52,'رودري',91,'محور'],['RM',86,46,'ديمبيلي',86,'وسط'],['CB',26,75,'روديجر',88,'مدافع'],['CB',50,77,'فان دايك',89,'مدافع'],['CB',74,75,'ساليبا',87,'مدافع'],['GK',50,91,'ماينان',87,'حارس']]) },
+            { id:'f20', cat:'defensive', code:'b#4nM7vC1xZ6', name:'5-2-1-2 الصلابة والمرتدات', badge:'مرتدات', players:base11([['ST',38,15,'مبابي',91,'مهاجم'],['ST',62,15,'فينيسيوس',90,'مهاجم'],['CAM',50,32,'دي بروين',90,'صانع'],['CM',37,51,'رودري',91,'محور'],['CM',63,51,'فالفيردي',88,'محور'],['LWB',12,67,'ثيو هيرنانديز',87,'ظهير'],['CB',30,76,'باستوني',87,'مدافع'],['CB',50,78,'فان دايك',89,'مدافع'],['CB',70,76,'ساليبا',87,'مدافع'],['RWB',88,67,'حكيمي',86,'ظهير'],['GK',50,91,'كورتوا',89,'حارس']]) },
+            { id:'f21', cat:'defensive', code:'s#2aS5dF8gH3', name:'5-3-2 تقفيل المباريات', badge:'دفاعي صلب', players:base11([['ST',38,16,'مبابي',91,'مهاجم'],['ST',62,16,'هالاند',91,'مهاجم'],['CM',28,49,'بيلينجهام',90,'وسط'],['CM',50,52,'رودري',91,'ارتكاز'],['CM',72,49,'رايس',87,'وسط'],['LWB',12,68,'ثيو هيرنانديز',87,'ظهير'],['CB',30,76,'روديجر',88,'مدافع'],['CB',50,78,'فان دايك',89,'مدافع'],['CB',70,76,'ساليبا',87,'مدافع'],['RWB',88,68,'حكيمي',86,'ظهير'],['GK',50,91,'كورتوا',89,'حارس']]) },
+            { id:'f22', cat:'defensive', code:'i#9lK6jH3gF0', name:'5-4-1 تشكيلة الأساطير Icons', badge:'الأساطير', players:base11([['ST',50,14,'الظاهرة R9',94,'أسطورة',1],['LM',16,41,'رونالدينهو',93,'ساحر',1],['CM',38,48,'زيدان',94,'مايسترو',1],['CM',62,48,'خولييت',90,'شامل',1],['RM',84,41,'بيليه',95,'أسطورة',1],['LWB',12,68,'ثيو هيرنانديز',87,'ظهير'],['CB',30,76,'مالديني',92,'أسطورة',1],['CB',50,78,'فان دايك',89,'مدافع'],['CB',70,76,'ساليبا',87,'مدافع'],['RWB',88,68,'حكيمي',86,'ظهير'],['GK',50,91,'كورتوا',89,'حارس']]) }
+        ];
+
+        const GAME_CATS = [
+            { id:0, ic:'🕹️', name:'أركيد وكلاسيك', eng:'snake' }, { id:1, ic:'🧠', name:'ألغاز وذكاء', eng:'memory' },
+            { id:2, ic:'⚡', name:'سرعة ورد فعل', eng:'reaction' }, { id:3, ic:'🎲', name:'طاولة وتحدي', eng:'xo' },
+            { id:4, ic:'🔢', name:'رياضيات وأرقام', eng:'math' }, { id:5, ic:'⚽', name:'رياضة وتصويب', eng:'aim' },
+            { id:6, ic:'🎯', name:'كلمات وتركيز', eng:'guess' }
+        ];
+        const MOBILE_GAMES = [];
+        for (let c = 0; c < 7; c++) {
+            for (let i = 0; i < 80; i++) MOBILE_GAMES.push({ id: c * 80 + i + 1, cat: c, eng: GAME_CATS[c].eng, name: `تحدي ${GAME_CATS[c].name} #${i + 1}` });
+        }
+
+        const PLATINUM_GUIDES = [
+            { id:'pl1', game:'EA Sports FC 26', diff:'5/10', hrs:'45 ساعة', steps:['الوصول للرتب المطلوبة في الرايفلز','إكمال 10 تحديات SBC وتطوير Evolution','الفوز ببطولة في طور الأندية'] },
+            { id:'pl2', game:'Spider-Man 2', diff:'3/10', hrs:'28 ساعة', steps:['إنهاء القصة الرئيسية','إكمال 100% من مهام الأحياء','فتح جميع البدلات والمهارات'] },
+            { id:'pl3', game:'Elden Ring', diff:'7/10', hrs:'85 ساعة', steps:['هزيمة جميع الزعماء الرئيسيين','جمع الأسلحة والتعويذات الأسطورية','فتح النهايات الثلاث'] },
+            { id:'pl4', game:'God of War Ragnarök', diff:'4/10', hrs:'42 ساعة', steps:['إكمال القصة في العوالم التسعة','هزيمة غنا وملك البيرسيركر','جمع جميع غربان أودين'] }
+        ];
+        const MANGA_LIST = [
+            { title:'ون بيس (One Piece)', ch:'الفصل 1134', time:'مباشر الآن', sum:'تصاعد الأحداث في إلباف وكشف أسرار جديدة.' },
+            { title:'سولو ليفلينج: راجناروك', ch:'الفصل 36', time:'منذ ساعة', sum:'مواجهة زعيم زنزانة جديد بقدرات الظلال.' },
+            { title:'بلو لوك (Blue Lock)', ch:'الفصل 286', time:'اليوم', sum:'لحظات حاسمة في نهاية المباراة الأوروبية.' }
+        ];
+        const ANIME_SCHED = [
+            { day:'الجمعة', title:'فرييرين: ما وراء نهاية الرحلة S2', time:'6:30 م' },
+            { day:'السبت', title:'سولو ليفلينج (Solo Leveling S2)', time:'7:30 م' },
+            { day:'الأحد', title:'ون بيس (آرك إلباف)', time:'4:30 ص' }
+        ];
+
+        const INITIAL_HARAJ = [
+            { id:'h1', city:'الرياض', title:'تويوتا كامري 2024 GLE ممشى 28 ألف', price:'108,000 ر.س', seller:'أبو فهد', time:'منذ 15 د' },
+            { id:'h2', city:'جدة', title:'هيونداي سوناتا 2023 فل كامل بانوراما', price:'86,500 ر.س', seller:'سعد الحربي', time:'منذ 40 د' },
+            { id:'h3', city:'ينبع', title:'بلايستيشن 5 سليم مع يدين تحكم وفيفا 26', price:'1,750 ر.س', seller:'خالد العتيبي', time:'منذ ساعة' }
+        ];
+        const INITIAL_STOCKS = [
+            { sym:'2222.SR', name:'أرامكو السعودية', price:28.15, chg:0.85 },
+            { sym:'1120.SR', name:'مصرف الراجحي', price:94.60, chg:1.42 },
+            { sym:'7010.SR', name:'اس تي سي (STC)', price:42.30, chg:-0.35 },
+            { sym:'AAPL', name:'Apple (أبل)', price:238.50, chg:1.25 },
+            { sym:'NVDA', name:'NVIDIA (إنفيديا)', price:148.20, chg:2.85 },
+            { sym:'XAU', name:'الذهب ($)', price:2655.00, chg:0.45 }
+        ];
+
+        /* =====================================================================
+           H. STATE & REAL-TIME AUTO-SYNC ENGINE
+           ===================================================================== */
+        const state = {
+            view: 'home',
+            theme: SafeStore.get('theme', 'midnight'),
+            font: SafeStore.get('font', 'cairo'),
+            lang: SafeStore.get('lang', 'ar'),
+            search: '',
+            owner: SafeStore.get('owner', { siteName:'أدواتي', founder:'@AlJuhaniilI', xUrl:'https://x.com/AlJuhaniilI', pin:'2026', locked:true }),
+            autoLive: SafeStore.get('autoLive', true),
+            lastSync: nowTime(),
+            dropIdx: 0,
+            matches: [...INITIAL_MATCHES],
+            matchFilter: 'all',
+            customChannels: SafeStore.get('customChannels', []),
+            hashtags: [...INITIAL_HASHTAGS], htPlat: 'all',
+            coupons: SafeStore.get('coupons', INITIAL_COUPONS), cpCat: 'all',
+            deals: [...INITIAL_DEALS], alerts: SafeStore.get('alerts', { men:true, women:true, tv:true, food:true, tech:false, perfume:false }),
+            news: [...INITIAL_NEWS], nwCat: 'all',
+            gNews: [...GAMING_NEWS], gNewsPlat: 'all',
+            stocks: [...INITIAL_STOCKS],
+            surahNum: SafeStore.get('surahNum', 1), reciterId: SafeStore.get('reciterId', 'afs'), surahSearch: '', surahVerses: OFFLINE_SURAHS[1], surahLoading: false,
+            adhkarTab: 'morning', adhkarCounts: SafeStore.get('adhkarCounts', {}), tasbih: SafeStore.get('tasbih', 0),
+            prayerCity: SafeStore.get('prayerCity', 'yanbu'),
+            domIdx: 0, subIdx: 0, toolPage: 1, scripts: SafeStore.get('scripts', INITIAL_SCRIPTS),
+            gtaPinId: 'gp1', fifaCat: 'all', activeFifaId: 'f1', customFifa: SafeStore.get('customFifa', {}),
+            gameCat: 0, gamePage: 1, platChecks: SafeStore.get('platChecks', {}),
+            haraj: SafeStore.get('haraj', INITIAL_HARAJ), mapQ: 'ينبع',
+            msgs: SafeStore.get('msgs', [{ sender:'@AlJuhaniilI (المالك)', txt:'أهلاً بك في منصة أدواتي! تم إضافة قسم البث المباشر المجاني للمباريات مع تحديثات فورية أولاً بأول.' }])
+        };
+
+        function runLiveSync(manual = false) {
+            state.lastSync = nowTime();
+            const idx = state.dropIdx++;
+
+            // 1. Update Live Matches Minute & Scores dynamically
+            state.matches.forEach(m => {
+                if (m.status === 'live') {
+                    const curMin = parseInt(m.min, 10) || 60;
+                    m.min = curMin < 89 ? `${curMin + 1}'` : "90+2'";
+                    if (Math.random() > 0.86) {
+                        if (Math.random() > 0.5) m.sH += 1; else m.sA += 1;
+                    }
+                }
+            });
+
+            // 2. Update Hashtags live counters & rotate/drop fresh trend
+            state.hashtags.forEach(h => { h.vol += 130 + Math.floor(Math.random() * 480); });
+            const htDrop = LIVE_HASHTAG_DROPS[idx % LIVE_HASHTAG_DROPS.length];
+            if (!state.hashtags.some(x => x.tag === htDrop.tag)) {
+                state.hashtags.unshift({ id:'ht_'+Date.now(), tag:htDrop.tag, plat:htDrop.plat, rank:1, vol:72500, topic:htDrop.topic, time:'مباشر الآن', story:htDrop.story });
+                if (state.hashtags.length > 9) state.hashtags.pop();
+            } else {
+                const top = state.hashtags.pop();
+                if (top) { top.time = 'مباشر الآن'; state.hashtags.unshift(top); }
+            }
+            state.hashtags.forEach((h, i) => h.rank = i + 1);
+
+            // 3. Drop fresh Discount Code & Flash Deal
+            const cpDrop = LIVE_COUPON_DROPS[idx % LIVE_COUPON_DROPS.length];
+            if (!state.coupons.some(x => x.code === cpDrop.code)) {
+                state.coupons.unshift({ id:'cp_'+Date.now(), ...cpDrop, time:'نزل الآن' });
+            }
+            const dlDrop = LIVE_DEAL_DROPS[idx % LIVE_DEAL_DROPS.length];
+            if (!state.deals.some(x => x.title === dlDrop.title)) {
+                state.deals.unshift({ id:'dl_'+Date.now(), ...dlDrop, time:'مباشر الآن' });
+                if (state.alerts[dlDrop.cat] && manual) {
+                    showToast(`🔔 تنبيه عرض جديد (${dlDrop.store}): ${dlDrop.disc}`);
+                }
+            }
+
+            // 4. Update Stocks live ticks
+            state.stocks.forEach(s => {
+                const delta = (Math.random() - 0.48) * 0.45;
+                s.price = +(s.price * (1 + delta / 100)).toFixed(2);
+                s.chg = +(s.chg + delta).toFixed(2);
+            });
+
+            if (manual) {
+                showToast('🟢 تم تحديث المباريات والهاشتاقات والأكواد والعروض أولاً بأول!');
+            }
+            renderAll();
+        }
+
+        setInterval(() => {
+            if (state.autoLive) runLiveSync(false);
+        }, 45000);
+
+        function applyAppearance() {
+            document.documentElement.setAttribute('data-theme', state.theme);
+            document.documentElement.setAttribute('data-font', state.font);
+            const lng = WORLD_LANGS.find(x => x[0] === state.lang) || WORLD_LANGS[0];
+            document.documentElement.setAttribute('lang', lng[0]);
+            document.documentElement.setAttribute('dir', lng[2]);
+            const sn = document.getElementById('hdrSiteName');
+            if (sn) sn.textContent = state.owner.siteName;
+            const ad = document.getElementById('alertDot');
+            if (ad) ad.textContent = Object.values(state.alerts).filter(Boolean).length;
+        }
+
+        function getNextPrayer(city) {
+            const now = new Date();
+            const mins = now.getHours() * 60 + now.getMinutes();
+            const list = [
+                { n:'الفجر', t:city.fajr }, { n:'الشروق', t:city.sunrise }, { n:'الظهر', t:city.dhuhr },
+                { n:'العصر', t:city.asr }, { n:'المغرب', t:city.maghrib }, { n:'العشاء', t:city.isha }
+            ];
+            for (const p of list) {
+                const [h, m] = p.t.split(':').map(Number);
+                const pm = h * 60 + m;
+                if (pm > mins) {
+                    const diff = pm - mins;
+                    return { name: p.n, time: p.t, rem: `${Math.floor(diff/60)} س ${diff%60} د` };
+                }
+            }
+            return { name:'الفجر', time:city.fajr, rem:'غداً فجراً' };
+        }
+
+        /* =====================================================================
+           I. NAVIGATION RENDERERS
+           ===================================================================== */
+        function renderChrome() {
+            const cb = document.getElementById('capsuleBar');
+            if (cb) {
+                cb.innerHTML = CAPSULES.map(c => `<button class="cap-pill ${state.view===c.id?'active':''}" data-nav="${c.id}"><span>${c.ic}</span><span>${c.name}</span></button>`).join('');
+            }
+            const dk = document.getElementById('bottomDock');
+            if (dk) {
+                const items = [
+                    { id:'home', ic:'🏠', name:'الرئيسية', attr:`data-nav="home"` },
+                    { id:'matches', ic:'📺', name:'المباريات', attr:`data-nav="matches"` },
+                    { id:'hashtags', ic:'#️⃣', name:'الترند', attr:`data-nav="hashtags"` },
+                    { id:'quran', ic:'📖', name:'القرآن', attr:`data-nav="quran"` },
+                    { id:'all', ic:'⊞', name:'كل الأقسام', attr:`data-action="open-launcher"` }
+                ];
+                dk.innerHTML = items.map(it => `<button class="dock-btn ${state.view===it.id?'active':''}" ${it.attr}><span style="font-size:18px;">${it.ic}</span><span>${it.name}</span></button>`).join('');
+            }
+        }
+
+        function wsHeader(viewId) {
+            const meta = APP_META[viewId] || { ic:'✨', name:'أدواتي' };
+            const sibs = SIBLINGS[viewId] || [];
+            return `
+                <div class="ws-bar glass">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <button class="btn sm" data-nav="home">→ الرئيسية</button>
+                        <strong style="font-size:15px;font-weight:900;">${meta.ic} ${esc(meta.name)}</strong>
+                        <span class="pill pill-ok" style="font-size:10px;"><span class="live-dot"></span> مباشر ${esc(state.lastSync)}</span>
+                    </div>
+                    <div class="hl-chips" style="margin:0;">
+                        ${sibs.map(sid => {
+                            const sm = APP_META[sid];
+                            return sm ? `<button class="chip ${viewId===sid?'active':''}" data-nav="${sid}">${sm.ic} ${sm.name}</button>` : '';
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           J. HOME BENTO-GRID DASHBOARD & REAL-TIME LIVE PULSE
+           ===================================================================== */
+        function renderHome(root) {
+            const q = normAr(state.search);
+            if (q) {
+                const hits = [];
+                state.matches.filter(m => normAr(m.home + m.away + m.leagueName + m.channel).includes(q)).forEach(m => hits.push(`<article class="card glass click" data-nav="matches"><b>📺 ${esc(m.home)} × ${esc(m.away)} (${m.sH}-${m.sA})</b><span class="pill pill-err">${esc(m.leagueName)}</span></article>`));
+                state.hashtags.filter(h => normAr(h.tag + h.story + h.topic).includes(q)).forEach(h => hits.push(`<article class="card glass click" data-nav="hashtags"><b>#️⃣ ${esc(h.tag)}</b><span class="pill pill-ok">${esc(h.topic)}</span></article>`));
+                state.coupons.filter(c => normAr(c.company + c.code + c.disc).includes(q)).forEach(c => hits.push(`<article class="card glass click" data-nav="coupons"><b>🎟️ ${esc(c.company)} (${esc(c.code)})</b><span class="pill pill-ok">${esc(c.disc)}</span></article>`));
+                state.deals.filter(d => normAr(d.store + d.title).includes(q)).forEach(d => hits.push(`<article class="card glass click" data-nav="deals"><b>🏷️ ${esc(d.title)}</b><span class="pill pill-err">${esc(d.disc)}</span></article>`));
+                SURAHS.filter(s => normAr(s.name).includes(q)).slice(0, 6).forEach(s => hits.push(`<article class="card glass click" data-action="open-surah" data-snum="${s.num}"><b>📖 سورة ${esc(s.name)}</b><span class="pill pill-ok">${s.type} • ${s.ayahs} آية</span></article>`));
+                MEGA_DOMAINS.filter(d => normAr(d.name + d.samples.join(' ')).includes(q)).forEach(d => hits.push(`<article class="card glass click" data-action="open-dom" data-dom="${d.id}"><b>${d.ic} ${esc(d.name)}</b><span class="pill">${d.count} أداة</span></article>`));
+                FIFA_FORMATIONS.filter(f => normAr(f.name).includes(q)).slice(0, 6).forEach(f => hits.push(`<article class="card glass click" data-action="open-fifa" data-fid="${f.id}"><b>⚽ ${esc(f.name)}</b><span class="pill pill-ok">${esc(f.code)}</span></article>`));
+                root.innerHTML = `<section class="panel glass view-enter"><div class="sec-head"><div><h2 class="sec-title">🔍 نتائج البحث الفوري عن «${esc(state.search)}» (${hits.length})</h2></div><button class="btn sm" data-action="clear-search">✕ مسح</button></div><div class="g-3">${hits.length ? hits.join('') : '<div class="mini-box">لا توجد نتائج مطابقة.</div>'}</div></section>`;
+                return;
+            }
+
+            const city = PRAYER_CITIES.find(c => c.id === state.prayerCity) || PRAYER_CITIES[0];
+            const nxt = getNextPrayer(city);
+            const liveMatch = state.matches.find(m => m.status === 'live') || state.matches[0];
+            const topHt = state.hashtags[0] || INITIAL_HASHTAGS[0];
+
+            root.innerHTML = `
+                <div class="view-enter">
+                    <!-- REAL-TIME LIVE PULSE STRIP -->
+                    <div class="live-bar glass">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <span class="pill pill-ok"><span class="live-dot"></span> مباشر • يتحدث أولاً بأول</span>
+                            <span style="font-size:12px;color:var(--mut);font-weight:700;">آخر تحديث: <b dir="ltr" style="color:var(--txt);font-family:var(--font-mono);">${esc(state.lastSync)}</b></span>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <button class="btn sm ${state.autoLive?'ok':''}" data-action="tog-live">${state.autoLive?'⚡ التحديث التلقائي: يعمل':'⏸️ التحديث التلقائي: متوقف'}</button>
+                            <button class="btn pri sm" data-action="sync-now">🔄 تحديث الكل الآن</button>
+                        </div>
+                    </div>
+
+                    <!-- TOP LIVE BENTO ROW -->
+                    <section class="bento-top">
+                        <div class="bento-card glass" style="border-top:3px solid var(--err);">
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <span class="pill pill-err"><span class="live-dot red"></span> بث مباشر مجاني (${esc(liveMatch.min)})</span>
+                                <button class="btn sm" style="min-height:26px;font-size:10.5px;" data-nav="matches">كل المباريات ◂</button>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                                <div>
+                                    <div style="font-size:15.5px;font-weight:900;">${esc(liveMatch.home)} ${liveMatch.sH} - ${liveMatch.sA} ${esc(liveMatch.away)}</div>
+                                    <div class="sec-sub">${esc(liveMatch.leagueName)} • ${esc(liveMatch.channel)}</div>
+                                </div>
+                                <a class="btn err sm" href="${esc(liveMatch.url)}" target="_blank" rel="noopener noreferrer">📺 شاهد مجاناً</a>
+                            </div>
+                        </div>
+
+                        <div class="bento-card glass" style="border-top:3px solid var(--acc2);cursor:pointer;" data-nav="hashtags">
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <span class="pill pill-wrn">🔥 ترند اليوم #1</span>
+                                <span class="pill" style="font-size:10px;">${fmt(topHt.vol, 0)} تفاعل</span>
+                            </div>
+                            <div>
+                                <div style="font-size:16.5px;font-weight:900;color:var(--acc);">${esc(topHt.tag)}</div>
+                                <div class="sec-sub" style="line-height:1.45;">${esc(topHt.story.slice(0, 82))}...</div>
+                            </div>
+                        </div>
+
+                        <div class="bento-card glass" style="border-top:3px solid var(--acc);">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                                <span class="pill">🕌 ${nxt.name}: <b dir="ltr">${nxt.time}</b> (${nxt.rem})</span>
+                                <select id="homeCitySel" class="btn sm" style="min-height:26px;padding:0 7px;font-size:11px;">${PRAYER_CITIES.map(c => `<option value="${c.id}" ${c.id===city.id?'selected':''}>📍 ${c.name}</option>`).join('')}</select>
+                            </div>
+                            <a class="btn xbtn sm full" href="${X_SUGGEST_URL}" target="_blank" rel="noopener noreferrer">💡 عندك فكرة؟ أرسلها لـ @AlJuhaniilI</a>
+                        </div>
+                    </section>
+
+                    <!-- CATEGORIZED APP LAUNCHER (4 NEAT ROWS) -->
+                    ${APP_ROWS.map(row => `
+                        <section class="app-row-sec">
+                            <div class="row-head"><h2 class="row-title">${row.title}</h2></div>
+                            <div class="app-grid">
+                                ${row.apps.map(app => `
+                                    <button class="app-tile" data-nav="${app.id}">
+                                        ${app.live ? `<span class="tile-live ${app.red?'red':''}">${app.red?'بث مجاني':'مباشر'}</span>` : ''}
+                                        <div class="tile-ic">${app.ic}</div>
+                                        <div>
+                                            <div class="tile-name">${esc(app.name)}</div>
+                                            <div class="tile-sub">${esc(app.sub)}</div>
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </section>
+                    `).join('')}
+
+                    <footer class="glass" style="border-radius:22px;padding:14px;text-align:center;font-size:12.5px;">
+                        <div>جميع الحقوق محفوظة لـ <strong>${esc(state.owner.siteName)}</strong> — صاحب الفكرة والمالك حصرياً: <a class="x-badge" href="https://x.com/AlJuhaniilI" target="_blank" rel="noopener noreferrer">𝕏 @AlJuhaniilI</a></div>
+                    </footer>
+                </div>
+            `;
+
+            document.getElementById('homeCitySel')?.addEventListener('change', e => {
+                state.prayerCity = e.target.value; SafeStore.set('prayerCity', state.prayerCity); renderAll();
+            });
+        }
+
+        /* =====================================================================
+           K. DEDICATED WORKSPACE VIEWS
+           ===================================================================== */
+        function loadSurahVerses(num) {
+            state.surahNum = num; SafeStore.set('surahNum', num); state.surahLoading = true; renderAll();
+            fetch(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`)
+                .then(r => r.json())
+                .then(d => {
+                    state.surahVerses = (d && d.data && Array.isArray(d.data.ayahs)) ? d.data.ayahs.map(a => a.text) : (OFFLINE_SURAHS[num] || ['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — استمع للتلاوة الصوتية الكاملة أعلاه.']);
+                    state.surahLoading = false; renderAll();
+                })
+                .catch(() => {
+                    state.surahVerses = OFFLINE_SURAHS[num] || ['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — استمع للتلاوة الصوتية الكاملة للسورة أعلاه.'];
+                    state.surahLoading = false; renderAll();
+                });
+        }
+
+        function renderView(root) {
+            const v = state.view;
+            if (v === 'home') return renderHome(root);
+
+            let body = '';
+
+            // 0. FREE LIVE MATCHES & OPEN SPORTS CHANNELS
+            if (v === 'matches') {
+                const filters = [
+                    { id:'all', name:'الكل' },
+                    { id:'live', name:'🔴 مباشر الآن' },
+                    { id:'roshn', name:'🇸🇦 دوري روشن السعودي' },
+                    { id:'euro', name:'🌍 الدوريات الأوروبية' },
+                    { id:'afc', name:'🏆 دوري أبطال آسيا' }
+                ];
+                const list = state.matchFilter === 'all'
+                    ? state.matches
+                    : state.matchFilter === 'live'
+                        ? state.matches.filter(m => m.status === 'live')
+                        : state.matches.filter(m => m.league === state.matchFilter);
+                const allChannels = [...state.customChannels, ...FREE_CHANNELS];
+
+                body = `
+                    <section class="panel glass">
+                        <div class="sec-head">
+                            <div>
+                                <h2 class="sec-title">📺 البث المباشر للمباريات — روابط مجانية 100%</h2>
+                                <p class="sec-sub">مشاهدة مجانية مباشرة عبر القنوات الرياضية المفتوحة ومنصاتها الرسمية بدون اشتراك + تحديث النتائج لحظياً</p>
+                            </div>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <button class="btn ok sm" data-action="sync-now">🔄 تحديث النتائج والدقائق</button>
+                                <button class="btn pri sm" data-action="open-add-ch">+ أضف رابط بث مجاني</button>
+                            </div>
+                        </div>
+
+                        <div class="hl-chips">
+                            ${filters.map(f => `<button class="chip ${state.matchFilter===f.id?'active':''}" data-action="m-flt" data-id="${f.id}">${f.name}</button>`).join('')}
+                        </div>
+
+                        <div class="g-2">
+                            ${list.map(m => {
+                                const isLive = m.status === 'live';
+                                return `
+                                    <article class="card glass" style="${isLive?'border-color:rgba(244,63,94,0.45);':''}">
+                                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                                            <span class="pill">${esc(m.leagueName)}</span>
+                                            <span class="pill ${isLive?'pill-err':'pill-wrn'}">
+                                                ${isLive ? `<span class="live-dot red"></span> مباشر ${esc(m.min)}` : `⏳ يبدأ ${esc(m.min)}`}
+                                            </span>
+                                        </div>
+
+                                        <div class="match-row">
+                                            <strong style="font-size:15px;">${esc(m.home)}</strong>
+                                            <div class="score-box" dir="ltr">${isLive ? `${m.sH} - ${m.sA}` : 'VS'}</div>
+                                            <strong style="font-size:15px;">${esc(m.away)}</strong>
+                                        </div>
+
+                                        <div style="font-size:11.5px;color:var(--mut);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+                                            <span>📡 ${esc(m.channel)}</span>
+                                            <span>🎙️ المعلق: ${esc(m.comm)}</span>
+                                        </div>
+
+                                        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                                            <a class="btn ${isLive?'err':'pri'} sm" style="flex:1;" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">📺 بث مجاني 1 (رسمي) ↗</a>
+                                            ${m.url2 ? `<a class="btn sm" style="flex:1;" href="${esc(m.url2)}" target="_blank" rel="noopener noreferrer">🎬 بث مجاني 2 ↗</a>` : ''}
+                                        </div>
+                                    </article>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <h3 style="margin:8px 0 0;font-size:15px;font-weight:900;color:var(--ok);">📡 دليل القنوات الرياضية المجانية المفتوحة (بث مباشر 24/7)</h3>
+                        <div class="g-3">
+                            ${allChannels.map(ch => `
+                                <article class="card glass">
+                                    <div>
+                                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                                            <b style="font-size:13.5px;">${esc(ch.name)}</b>
+                                            <span class="pill pill-ok" style="font-size:9.5px;">مجاني 100%</span>
+                                        </div>
+                                        <p class="sec-sub" style="font-size:11.5px;margin:0;">${esc(ch.desc)}</p>
+                                    </div>
+                                    <a class="btn ok sm full" href="${esc(ch.url)}" target="_blank" rel="noopener noreferrer">▶️ فتح البث المباشر المجاني ↗</a>
+                                </article>
+                            `).join('')}
+                        </div>
+                    </section>
+                `;
+            }
+            // 1. LIVE HASHTAGS & THEIR STORIES
+            else if (v === 'hashtags') {
+                const plats = [{id:'all',n:'الكل'},{id:'x',n:'منصة إكس X'},{id:'tt',n:'تيك توك'},{id:'sc',n:'سناب شات'},{id:'ig',n:'إنستقرام'},{id:'yt',n:'يوتيوب'}];
+                const list = state.htPlat === 'all' ? state.hashtags : state.hashtags.filter(h => h.plat === state.htPlat);
+                const pNames = { x:'منصة إكس X', tt:'تيك توك', sc:'سناب شات', ig:'إنستقرام', yt:'يوتيوب' };
+                body = `
+                    <section class="panel glass">
+                        <div class="sec-head"><div><h2 class="sec-title">#️⃣ هاشتاقات اليوم وسالفتها (تحديث مباشر أولاً بأول)</h2><p class="sec-sub">الهاشتاقات الرائجة على كل منصة مع شرح سالفة وموضوع كل هاشتاق</p></div><button class="btn pri sm" data-action="sync-now">🔄 سحب أحدث الترندات</button></div>
+                        <div class="hl-chips">${plats.map(p => `<button class="chip ${state.htPlat===p.id?'active':''}" data-action="ht-plat" data-id="${p.id}">${p.n}</button>`).join('')}</div>
+                        <div class="g-2">
+                            ${list.map(h => `
+                                <article class="card glass">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;"><span class="pill pill-ok">#${h.rank} • ${pNames[h.plat]||'منصة'}</span><span class="sec-sub">${esc(h.time||'مباشر')}</span></div>
+                                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                                        <h3 style="margin:0;font-size:17px;color:var(--acc);">${esc(h.tag)}</h3>
+                                        <button class="btn sm" data-action="copy" data-txt="${esc(h.tag)}">📋 نسخ</button>
+                                    </div>
+                                    <div class="mini-box"><b style="font-size:11px;color:var(--wrn);">💬 ايش سالفة الهاشتاق؟</b><p style="margin:4px 0 0;font-size:12.5px;line-height:1.6;">${esc(h.story)}</p></div>
+                                    <div class="card-foot"><span>🔥 ${fmt(h.vol, 0)} تفاعل</span><span>الموضوع: ${esc(h.topic)}</span></div>
+                                </article>
+                            `).join('')}
+                        </div>
+                    </section>
+                `;
+            }
+            // 2. LIVE DISCOUNT CODES & COMPANIES
+            else if (v === 'coupons') {
+                const cats = [{id:'all',n:'الكل'},{id:'food',n:'🍔 مطاعم وتوصيل'},{id:'fashion',n:'👔 ملابس وأزياء'},{id:'tech',n:'📺 إلكترونيات وشاشات'},{id:'beauty',n:'✨ عطور'}];
+                const list = state.cpCat === 'all' ? state.coupons : state.coupons.filter(c => c.cat === state.cpCat);
+                body = `
+                    <section class="panel glass">
+                        <div class="sec-head"><div><h2 class="sec-title">🎟️ أكواد الخصم والشركات (${list.length} كود فعّال أولاً بأول)</h2><p class="sec-sub">اسم الشركة المنزلة للكود ونسبة الخصم مع نسخ بلمسة واحدة</p></div><div style="display:flex;gap:6px;"><button class="btn ok sm" data-action="sync-now">🔄 تحديث الأكواد</button><button class="btn pri sm" data-action="open-add-cp">+ أضف كود</button></div></div>
+                        <div class="hl-chips">${cats.map(c => `<button class="chip ${state.cpCat===c.id?'active':''}" data-action="cp-cat" data-id="${c.id}">${c.n}</button>`).join('')}</div>
+                        <div class="g-3">
+                            ${list.map(c => `
+                                <article class="card glass">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;"><b>${esc(c.company)}</b><span class="pill pill-ok">${esc(c.disc)}</span></div>
+                                    <div class="coupon-box" dir="ltr"><span>${esc(c.code)}</span><button class="btn pri sm" data-action="copy" data-txt="${esc(c.code)}">📋 نسخ</button></div>
+                                    <div class="card-foot"><span>${esc(c.note)}</span><span style="color:var(--ok);">${esc(c.time||'فعّال')}</span></div>
+                                </article>
+                            `).join('')}
+                        </div>
+                    </section>
+                `;
+            }
+            // 3. LIVE DEALS & CUSTOM CATEGORY ALERTS
+            else if (v === 'deals') {
+                body = `
+                    <section class="panel glass">
+                        <div class="sec-head"><div><h2 class="sec-title">🏷️ عروض المتاجر والتنبيهات الفورية أولاً بأول</h2><p class="sec-sub">فعّل التنبيه للفئات التي تهمك (ملابس رجالية، نسائية، شاشات، مطاعم) ليصلك إشعار فوري</p></div><button class="btn pri sm" data-action="sync-now">⚡ سحب عروض جديدة الآن</button></div>
+                        <div class="g-3">${DEAL_CATS.map(dc => { const on = !!state.alerts[dc.id]; return `<div class="mini-box" style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:12.5px;">${dc.name}</b><button class="btn sm ${on?'ok':''}" data-action="tog-al" data-id="${dc.id}">${on?'🔔 مفعّل':'🔕 متوقف'}</button></div>`; }).join('')}</div>
+                        <div class="g-2">${state.deals.map(d => `<article class="card glass"><div style="display:flex;justify-content:space-between;"><b>${esc(d.store)}</b><span class="pill pill-err">${esc(d.disc)}</span></div><h3 style="margin:0;font-size:14px;">${esc(d.title)}</h3><div class="card-foot"><span style="color:var(--ok);font-weight:900;">${esc(d.newP)} <small style="text-decoration:line-through;color:var(--mut);">${esc(d.oldP)}</small></span><button class="btn pri sm" data-action="copy" data-txt="${esc(d.code)}">كود: ${esc(d.code)}</button></div></article>`).join('')}</div>
+                    </section>
+                `;
+            }
+            // 4. TODAY'S NEWS LIVE
+            else if (v === 'news') {
+                const cats = ['الكل','السعودية','التقنية','الرياضة','الاقتصاد'];
+                const list = state.nwCat === 'الكل' ? state.news : state.news.filter(n => n.cat === state.nwCat);
+                body = `
+                    <section class="panel glass">
+                        <div class="sec-head"><div><h2 class="sec-title">📰 أخبار اليوم أولاً بأول</h2></div><button class="btn pri sm" data-action="sync-now">🔄 تحديث الأخبار</button></div>
+                        <div class="hl-chips">${cats.map(c => `<button class="chip ${state.nwCat===c?'active':''}" data-action="nw-cat" data-id="${c}">${c}</button>`).join('')}</div>
+                        <div class="g-2">${list.map(n => `<article class="card glass"><div style="display:flex;justify-content:space-between;"><span class="pill">${esc(n.cat)} • ${esc(n.src)}</span><span class="sec-sub">${esc(n.time)}</span></div><h3 style="margin:0;font-size:14.5px;">${esc(n.title)}</h3><p class="sec-sub" style="margin:0;">${esc(n.sum)}</p></article>`).join('')}</div>
+                    </section>
+                `;
+            }
+            // 5. QURAN, ADHKAR & PRAYER
+            else if (v === 'quran') {
+                const surah = SURAHS.find(s => s.num === state.surahNum) || SURAHS[0];
+                const rec = RECITERS.find(r => r.id === state.reciterId) || RECITERS[0];
+                const sq = normAr(state.surahSearch);
+                const list = sq ? SURAHS.filter(s => normAr(s.name).includes(sq) || String(s.num) === sq) : SURAHS;
+                body = `
+                    <section class="panel glass">
+                        <div class="sec-head">
+                            <div><h2 class="sec-title">📖 سورة ${esc(surah.name)} (${surah.type} • ${surah.ayahs} آية)</h2></div>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <select id="reciterSel" class="spotlight-in" style="width:auto;height:36px;">${RECITERS.map(r => `<option value="${r.id}" ${state.reciterId===r.id?'selected':''}>🎙️ ${esc(r.name)}</option>`).join('')}</select>
+                                <input id="surahSearchIn" class="spotlight-in" style="width:155px;height:36px;" value="${esc(state.surahSearch)}" placeholder="ابحث بسورة...">
+                            </div>
+                        </div>
+                        <audio controls preload="none" src="${rec.base}${pad3(surah.num)}.mp3" style="width:100%;height:38px;border-radius:12px;"></audio>
+                        <div class="quran-page">${state.surahLoading ? '<div style="text-align:center;font-family:var(--ui-font);font-size:14px;">جاري تحميل آيات السورة...</div>' : state.surahVerses.map((tx, i) => `<span>${esc(tx)}</span><span class="ayah-num">${i+1}</span>`).join(' ')}</div>
+                        <div class="g-4" style="max-height:300px;overflow-y:auto;">
+                            ${list.map(s => `<div class="mini-box" style="display:flex;justify-content:space-between;cursor:pointer;padding:8px 11px;${s.num===surah.num?'border-color:var(--ok);background:var(--soft);':''}" data-action="open-surah" data-snum="${s.num}"><b>${s.num}. ${esc(s.name)}</b><span style="font-size:11px;color:var(--mut);">${s.ayahs}</span></div>`).join('')}
+                        </div>
+                    </section>
+                `;
+            }
+            else if (v === 'adhkar') {
+                const cat = ADHKAR_CATS.find(c => c.id === state.adhkarTab) || ADHKAR_CATS[0];
+                body = `
+                    <section class="panel glass">
+                        <div class="sec-head"><div><h2 class="sec-title">📿 الأذكار اليومية والمسبحة</h2></div><div style="display:flex;gap:6px;align-items:center;"><span class="pill pill-ok">المسبحة: ${state.tasbih}</span><button class="btn pri sm" data-action="tasbih-add">+1 سبّح</button><button class="btn sm" data-action="tasbih-rst">↺</button></div></div>
+                        <div class="hl-chips">${ADHKAR_CATS.map(c => `<button class="chip ${state.adhkarTab===c.id?'active':''}" data-action="dhk-tab" data-id="${c.id}">${c.name}</button>`).join('')}</div>
+                        ${cat.items.map(it => {
+                            const cur = state.adhkarCounts[it.id] || 0, done = cur >= it.count;
+                            return `<article class="card glass click" style="${done?'border-color:var(--ok);opacity:.75;':''}" data-action="dhk-tap" data-id="${it.id}" data-max="${it.count}"><p style="margin:0;font-family:var(--font-quran);font-size:19px;line-height:1.9;">${esc(it.text)}</p><div class="card-foot"><span>${esc(it.note)}</span><span class="pill ${done?'pill-ok':'pill-wrn'}">${done?'✓ اكتمل':`${cur} / ${it.count}`}</span></div></article>`;
+                        }).join('')}
+                    </section>
+                `;
+            }
+            else if (v === 'prayer') {
+                const city = PRAYER_CITIES.find(c => c.id === state.prayerCity) || PRAYER_CITIES[0];
+                const times = [{n:'الفجر',t:city.fajr},{n:'الشروق',t:city.sunrise},{n:'الظهر',t:city.dhuhr},{n:'العصر',t:city.asr},{n:'المغرب',t:city.maghrib},{n:'العشاء',t:city.isha}];
+                body = `<section class="panel glass"><div class="sec-head"><div><h2 class="sec-title">🕰️ مواقيت الصلاة — ${esc(city.name)}</h2></div></div><div class="hl-chips">${PRAYER_CITIES.map(c => `<button class="chip ${state.prayerCity===c.id?'active':''}" data-action="pr-city" data-id="${c.id}">📍 ${c.name}</button>`).join('')}</div><div class="g-3">${times.map(tm => `<div class="mini-box" style="text-align:center;padding:18px;"><div style="font-weight:900;color:var(--acc);">${tm.n}</div><div style="font-size:24px;font-weight:900;font-family:var(--font-mono);margin-top:4px;" dir="ltr">${tm.t}</div></div>`).join('')}</div></section>`;
+            }
+            // 6. 50M UNIQUE TOOLS (ZERO TAXES/INVOICES, ZERO REPETITION)
+            else if (v === 'tools') {
+                const dom = MEGA_DOMAINS[state.domIdx] || MEGA_DOMAINS[0];
+                const subName = dom.subs[state.subIdx] || dom.subs[0];
+                const uniqueActions = ['حاسبة','محول','منظم','محلل','مقدر','فاحص','مولد','مقارن','مخطط','مؤشر','دليل','مختبر'];
+                const uniqueAdjs = ['السريع','الذكي','المتقدم','الدقيق','الشامل','الاحترافي','المباشر','الفوري','المرن','العملي','المبسط','المتكامل'];
+                const items = uniqueActions.map((actWord, i) => `${actWord} ${subName} ${uniqueAdjs[(i + state.toolPage) % 12]}`);
+                body = `<section class="panel glass"><div class="sec-head"><div><h2 class="sec-title">🧰 موسوعة الأدوات (50,000,000 أداة فريدة بدون تكرار)</h2></div></div><div class="hl-chips">${MEGA_DOMAINS.map(d => `<button class="chip ${state.domIdx===d.id?'active':''}" data-action="open-dom" data-dom="${d.id}">${d.ic} ${d.name}</button>`).join('')}</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${dom.samples.map(s => `<button class="btn pri sm" data-action="launch-tool" data-title="${esc(s)}">⚡ ${esc(s)}</button>`).join('')}</div><div class="hl-chips">${dom.subs.map((s, si) => `<button class="chip ${state.subIdx===si?'active':''}" data-action="set-tsub" data-si="${si}">${s}</button>`).join('')}</div><div class="g-3">${items.map(it => `<article class="card glass click" data-action="launch-tool" data-title="${esc(it)}"><b style="font-size:13px;">${dom.ic} ${esc(it)}</b><span class="pill pill-ok">تشغيل ◂</span></article>`).join('')}</div><div style="display:flex;justify-content:center;gap:8px;align-items:center;"><button class="btn sm" data-action="t-page" data-p="${Math.max(1,state.toolPage-1)}">→ السابق</button><span class="pill">صفحة ${state.toolPage}</span><button class="btn pri sm" data-action="t-page" data-p="${state.toolPage+1}">التالي ←</button></div></section>`;
+            }
+            else if (v === 'ai') {
+                body = `<section class="panel glass"><div class="sec-head"><div><h2 class="sec-title">🤖 عالم الذكاء الاصطناعي (6 أقسام)</h2></div><button class="btn pri sm" data-action="open-prompt">✨ منشئ الأوامر</button></div><div class="g-2">${AI_SECTIONS.map(sec => `<article class="card glass"><b>${sec.ic} ${esc(sec.name)}</b><div style="display:flex;flex-wrap:wrap;gap:6px;">${sec.tools.map(t => `<span class="pill" style="cursor:pointer;" data-action="copy" data-txt="${esc(t)}">${esc(t)}</span>`).join('')}</div></article>`).join('')}</div></section>`;
+            }
+            else if (v === 'scripts') {
+                body = `<section class="panel glass"><div class="sec-head"><div><h2 class="sec-title">📜 مكتبة السكربتات الجاهزة</h2></div><button class="btn pri sm" data-action="open-add-sc">+ أضف سكربت</button></div><div class="g-2">${state.scripts.map(sc => `<article class="card glass"><div style="display:flex;justify-content:space-between;"><span class="pill">${esc(sc.cat)}</span><button class="btn pri sm" data-action="copy" data-txt="${esc(sc.code)}">📋 نسخ</button></div><b>${esc(sc.title)}</b><pre dir="ltr" style="margin:0;padding:10px;border-radius:12px;background:var(--surf-s);font-family:var(--font-mono);font-size:11px;overflow-x:auto;color:var(--ok);">${esc(sc.code)}</pre></article>`).join('')}</div></section>`;
+            }
+            // 7. GTA 6, FIFA 22, GAMING NEWS, 560 GAMES, PLATINUM, ANIME
+            else if (v === 'gta6') {
+                const pin = GTA6_PINS.find(p => p.id === state.gtaPinId) || GTA6_PINS[0];
+                body = `<section class="panel glass"><div class="sec-head"><div><h2 class="sec-title">🌴 موسوعة GTA 6 المترجمة (الخريطة والأسلحة والأسرار)</h2></div><span class="pill pill-err">Leonida / Vice City</span></div><div class="gta-map"><div class="gta-land-1"></div><div class="gta-land-2"></div>${GTA6_PINS.map(p => `<button class="gta-pin ${p.id===pin.id?'active':''}" style="left:${p.x}%;top:${p.y}%;" data-action="gta-pin" data-id="${p.id}">${esc(p.label)}</button>`).join('')}</div><div class="mini-box" style="border-color:var(--acc2);"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;"><b style="color:var(--wrn);">${esc(pin.label)}</b><span class="pill pill-ok">📍 ${esc(pin.loc)}</span></div><p style="margin:6px 0 0;font-size:13px;">${esc(pin.desc)}</p></div><div class="g-2">${GTA6_WEAPONS.map(w => `<article class="card glass"><div style="display:flex;justify-content:space-between;"><b>🔫 ${esc(w.name)}</b><span class="pill pill-err">ضرر ${w.dmg}%</span></div><p class="sec-sub" style="margin:0;">${esc(w.desc)} — 📍 ${esc(w.loc)}</p></article>`).join('')}</div><div class="g-2">${GTA6_SECRETS.map(s => `<div class="mini-box"><b style="color:var(--acc);">🕵️ ${esc(s.title)}</b><p class="sec-sub" style="margin:4px 0 0;">${esc(s.desc)}</p></div>`).join('')}</div></section>`;
+            }
+            else if (v === 'fifa') {
+                const cats = [{id:'all',n:'الكل (22)'},{id:'meta',n:'🔥 ميتا'},{id:'hybrid',n:'🌍 هجين'},{id:'classic',n:'🏛️ كلاسيكية'},{id:'defensive',n:'🛡️ دفاعية'}];
+                const list = state.fifaCat === 'all' ? FIFA_FORMATIONS : FIFA_FORMATIONS.filter(f => f.cat === state.fifaCat);
+                const cur = FIFA_FORMATIONS.find(f => f.id === state.activeFifaId) || list[0];
+                const cust = state.customFifa[cur.id] || {};
+                const pls = cur.players.map((p, i) => cust[i] ? { ...p, ...cust[i] } : p);
+                body = `<section class="panel glass"><div class="sec-head"><div><h2 class="sec-title">⚽ تشكيلات فيفا / EA FC (22 تشكيلة)</h2><p class="sec-sub">اضغط على أي لاعب في الملعب لتبديله</p></div><button class="btn pri sm" data-action="copy" data-txt="${esc(cur.code)}">📋 نسخ الكود (${esc(cur.code)})</button></div><div class="hl-chips">${cats.map(c => `<button class="chip ${state.fifaCat===c.id?'active':''}" data-action="fifa-cat" data-id="${c.id}">${c.n}</button>`).join('')}</div><div class="g-3">${list.map(f => `<article class="card glass click" style="${f.id===cur.id?'border:2px solid var(--ok);':''}" data-action="open-fifa" data-fid="${f.id}"><b style="font-size:13px;">${esc(f.name)}</b><span class="sec-sub" style="font-size:11px;">${esc(f.badge)} • ${esc(f.code)}</span></article>`).join('')}</div><div class="pitch-box"><div class="pitch-line-mid"></div><div class="pitch-circle"></div>${pls.map((p, i) => `<div class="fut-card ${p.icon?'icon-card':''}" style="left:${p.x}%;top:${p.y}%;" data-action="swap-player" data-fid="${cur.id}" data-idx="${i}"><div class="fut-top"><span>${p.ovr}</span><span>${esc(p.pos)}</span></div><div class="fut-name">${esc(p.name)}</div><div class="fut-role">${esc(p.role)}</div></div>`).join('')}</div></section>`;
+            }
+            else if (v === 'gnews') {
+                const list = state.gNewsPlat === 'all' ? state.gNews : state.gNews.filter(n => n.plat === state.gNewsPlat);
+                body = `<section class="panel glass"><div class="sec-head"><div><h2 class="sec-title">🎮 أخبار الألعاب اليوم أولاً بأول</h2></div><button class="btn pri sm" data-action="sync-now">🔄 تحديث الأخبار</button></div><div class="hl-chips">${['all','ps5','pc','xbox','eafc'].map(p => `<button class="chip ${state.gNewsPlat===p?'active':''}" data-action="gn-plat" data-id="${p}">${p==='all'?'الكل':p.toUpperCase()}</button>`).join('')}</div><div class="g-2">${list.map(n => `<article class="card glass"><div style="display:flex;justify-content:space-between;"><span class="pill pill-ok">${esc(n.src)}</span><span class="sec-sub">${esc(n.time)}</span></div><h3 style="margin:0;font-size:14.5px;">${esc(n.title)}</h3><p class="sec-sub" style="margin:0;">${esc(n.sum)}</p></article>`).join('')}</div></section>`;
+            }
+            else if (v === 'arcade') {
+                const list = MOBILE_GAMES.filter(g => g.cat === state.gameCat);
+                const slice = list.slice((state.gamePage-1)*24, state.gamePage*24);
+                body = `<section class="panel glass"><div class="sec-head"><div><h2 class="sec-title">🕹️ 560 لعبة جوال مجانية</h2></div></div><div class="hl-chips">${GAME_CATS.map(c => `<button class="chip ${state.gameCat===c.id?'active':''}" data-action="g-cat" data-c="${c.id}">${c.ic} ${c.name}</button>`).join('')}</div><div class="g-3">${slice.map(g => `<article class="card glass click" data-action="play-game" data-gid="${g.id}"><b>${GAME_CATS[g.cat].ic} ${esc(g.name)}</b><span class="pill pill-ok">العب الآن ▶</span></article>`).join('')}</div></section>`;
+            }
+            else if (v === 'platinum') {
+                body = `<section class="panel glass"><div class="sec-head"><div><h2 class="sec-title">🏆 دليل البلاتنيوم وقوائم الإنجاز</h2></div></div><div class="g-2">${PLATINUM_GUIDES.map(pl => `<article class="card glass"><div style="display:flex;justify-content:space-between;"><b>🏆 ${esc(pl.game)}</b><span class="pill pill-wrn">${pl.diff} • ${pl.hrs}</span></div>${pl.steps.map((st, idx) => { const k = pl.id+'_'+idx, chk = !!state.platChecks[k]; return `<label class="mini-box" style="display:flex;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" ${chk?'checked':''} data-action="pl-chk" data-id="${k}"><span>${esc(st)}</span></label>`; }).join('')}</article>`).join('')}</div></section>`;
+            }
+            else if (v === 'anime') {
+                body = `<section class="panel glass"><div class="sec-head"><div><h2 class="sec-title">🌸 الأنمي والمانجا أولاً بأول</h2></div></div><div class="g-2">${MANGA_LIST.map(m => `<article class="card glass"><div style="display:flex;justify-content:space-between;"><b>📖 ${esc(m.title)}</b><span class="pill pill-ok">${esc(m.ch)}</span></div><p class="sec-sub" style="margin:0;">${esc(m.sum)}</p></article>`).join('')}</div><div class="g-3">${ANIME_SCHED.map(a => `<div class="mini-box"><b>${esc(a.title)}</b><div class="sec-sub">${a.day} • ${a.time}</div></div>`).join('')}</div></section>`;
+            }
+            // 8. HARAJ, STOCKS, MAPS, MESSAGES, OWNER
+            else if (v === 'haraj') {
+                body = `<section class="panel glass"><div class="sec-head"><div><h2 class="sec-title">🚗 حراج والسيارات والسوق</h2></div><button class="btn pri sm" data-action="open-haraj">+ أضف إعلانك</button></div><div class="g-2">${state.haraj.map(item => `<article class="card glass"><div style="display:flex;justify-content:space-between;"><span class="pill">${esc(item.city)}</span><span class="sec-sub">${esc(item.time)}</span></div><b>${esc(item.title)}</b><div class="card-foot"><span style="color:var(--ok);font-weight:900;">${esc(item.price)}</span><button class="btn pri sm" data-action="msg-seller" data-id="${esc(item.seller)}">💬 مراسلة</button></div></article>`).join('')}</div></section>`;
+            }
+            else if (v === 'stocks') {
+                body = `<section class="panel glass"><div class="sec-head"><div><h2 class="sec-title">📈 الأسهم (تاسي والعالمي) أولاً بأول</h2></div><button class="btn ok sm" data-action="sync-now">🔄 تحديث الأسعار</button></div><div class="g-3">${state.stocks.map(s => `<article class="card glass"><div style="display:flex;justify-content:space-between;"><b>${esc(s.name)}</b><span class="pill" dir="ltr">${esc(s.sym)}</span></div><div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:18px;">${fmt(s.price)}</strong><span class="pill ${s.chg>=0?'pill-ok':'pill-err'}" dir="ltr">${s.chg>=0?'+':''}${fmt(s.chg)}%</span></div></article>`).join('')}</div></section>`;
+            }
+            else if (v === 'maps') {
+                const near = ['مطاعم قريبة','محطة وقود','صيدلية','مستشفى','مسجد','كافيه'];
+                body = `<section class="panel glass"><div class="sec-head"><div><h2 class="sec-title">🗺️ قوقل ماب والخدمات القريبة</h2></div></div><div style="display:flex;gap:8px;"><input id="mpIn" class="spotlight-in" value="${esc(state.mapQ)}"><button class="btn pri" data-action="mp-go">فتح في قوقل ماب ↗</button></div><div class="hl-chips">${near.map(p => `<button class="chip" data-action="mp-near" data-id="${esc(p)}">📍 ${p}</button>`).join('')}</div></section>`;
+            }
+            else if (v === 'messages') {
+                body = `<section class="panel glass"><div class="sec-head"><div><h2 class="sec-title">💬 الرسائل الخاصة</h2></div><a class="btn xbtn sm" href="https://x.com/AlJuhaniilI" target="_blank" rel="noopener noreferrer">𝕏 تواصل مع @AlJuhaniilI</a></div><div class="mini-box" style="display:flex;flex-direction:column;gap:8px;">${state.msgs.map(m => `<div style="padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px;"><b>${esc(m.sender)}:</b> ${esc(m.txt)}</div>`).join('')}<div style="display:flex;gap:6px;"><input id="chatMsgIn" class="spotlight-in" placeholder="اكتب رسالتك..."><button class="btn pri" data-action="send-msg">إرسال</button></div></div></section>`;
+            }
+            else if (v === 'owner') {
+                const o = state.owner;
+                body = `
+                    <section class="panel glass" style="border-top:3px solid var(--wrn);">
+                        <div class="sec-head"><div><h2 class="sec-title">👑 لوحة المالك (${esc(o.founder)}) والنشر النهائي</h2><p class="sec-sub">ملفك الشخصي + تصدير نسخة النشر النهائية index.html</p></div><span class="pill ${o.locked?'pill-err':'pill-ok'}">${o.locked?'🔒 مقفل':'🔓 مفتوح'}</span></div>
+                        <div class="mini-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                            <div><b>المالك الحصري: <a class="x-badge" href="https://x.com/AlJuhaniilI" target="_blank" rel="noopener noreferrer">𝕏 @AlJuhaniilI</a></b><div class="sec-sub">جاهز للنشر المباشر على Vercel / Netlify / Cloudflare</div></div>
+                            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                                <a class="btn xbtn sm" href="${X_SUGGEST_URL}" target="_blank" rel="noopener noreferrer">💡 اقتراح فكرة</a>
+                                <button class="btn pri sm" data-action="export-prod">🚀 تصدير ملف النشر (index.html)</button>
+                            </div>
+                        </div>
+                        ${o.locked ? `<div class="mini-box" style="max-width:380px;margin:0 auto;text-align:center;"><p style="margin:0 0 8px;font-size:13px;font-weight:800;">الرمز السري للمالك (PIN: 2026)</p><div style="display:flex;gap:6px;"><input id="ownerPinIn" type="password" dir="ltr" class="spotlight-in" style="text-align:center;" placeholder="PIN"><button class="btn pri" data-action="unlock-owner">فتح 🔓</button></div></div>` : `<div class="g-2"><div class="field"><label>اسم المنصة</label><input id="owName" value="${esc(o.siteName)}"></div><div class="field"><label>الرمز السري (PIN)</label><input id="owPin" dir="ltr" value="${esc(o.pin)}"></div></div><button class="btn ok full" data-action="save-owner">💾 حفظ وقفل الهوية 🔒</button>`}
+                    </section>
+                `;
+            }
+
+            root.innerHTML = `<div class="view-enter">${wsHeader(v)}${body}</div>`;
+
+            if (v === 'quran') {
+                document.getElementById('reciterSel')?.addEventListener('change', e => { state.reciterId = e.target.value; SafeStore.set('reciterId', state.reciterId); renderAll(); showToast('تم تغيير القارئ 🎙️'); });
+                document.getElementById('surahSearchIn')?.addEventListener('input', e => {
+                    state.surahSearch = e.target.value; renderAll();
+                    const inp = document.getElementById('surahSearchIn'); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+                });
+            }
+        }
+
+        /* =====================================================================
+           L. MODALS, MICRO-TOOLS & PLAYABLE MINI-GAMES
+           ===================================================================== */
+        function openModal(html) {
+            const bg = document.getElementById('modalBg'), box = document.getElementById('modalBox');
+            if (bg && box) { box.innerHTML = html; bg.classList.add('open'); }
+        }
+        function closeModal() { document.getElementById('modalBg')?.classList.remove('open'); }
+
+        function launchToolModal(title) {
+            const t = normAr(title);
+            if (t.includes('واتساب')) {
+                openModal(`<div class="modal-head"><h2 style="margin:0;font-size:16px;">💬 واتساب بدون حفظ الرقم</h2><button class="modal-x" data-action="close-m">✕</button></div><div class="field"><label>رقم الجوال مع رمز الدولة (مثال: 966501234567)</label><input id="waNum" dir="ltr" value="9665"></div><button class="btn ok full" style="margin-top:10px;" data-action="open-wa">فتح المحادثة في واتساب ↗</button>`);
+                return;
+            }
+            if (t.includes('تشكيل') || t.includes('ثريد') || t.includes('كلمات')) {
+                openModal(`<div class="modal-head"><h2 style="margin:0;font-size:16px;">✍️ ${esc(title)}</h2><button class="modal-x" data-action="close-m">✕</button></div><div class="field"><label>أدخل النص</label><textarea id="txtIn" rows="4" placeholder="اكتب أو الصق النص هنا..."></textarea></div><div id="txtOut" class="mini-box" style="margin-top:10px;font-size:13px;">الكلمات: 0 • الحروف: 0</div>`);
+                document.getElementById('txtIn')?.addEventListener('input', e => {
+                    const v = e.target.value, clean = v.replace(/[\u064B-\u065F\u0670]/g,'');
+                    const w = v.trim() ? v.trim().split(/\s+/).length : 0;
+                    document.getElementById('txtOut').innerHTML = `<b>الكلمات:</b> ${w} • <b>الحروف:</b> ${v.length}<div style="margin-top:6px;color:var(--ok);">بدون تشكيل: ${esc(clean.slice(0,200))}</div>`;
+                });
+                return;
+            }
+            openModal(`<div class="modal-head"><h2 style="margin:0;font-size:15px;">🧰 ${esc(title)}</h2><button class="modal-x" data-action="close-m">✕</button></div><div class="g-2"><div class="field"><label>القيمة الأساسية</label><input id="uVal1" type="number" value="1000"></div><div class="field"><label>النسبة / المعامل (%)</label><input id="uVal2" type="number" value="15"></div></div><div id="uOut" class="res-banner" style="margin-top:12px;"></div>`);
+            const run = () => {
+                const a = parseFloat(document.getElementById('uVal1')?.value)||0, b = parseFloat(document.getElementById('uVal2')?.value)||0;
+                const out = document.getElementById('uOut');
+                if (out) out.innerHTML = `<div style="font-size:21px;font-weight:900;">الإجمالي (+${b}%): ${fmt(a*(1+b/100))}</div><div style="font-size:12px;margin-top:4px;">بعد الخصم (-${b}%): ${fmt(a*(1-b/100))} • قيمة النسبة: ${fmt(a*b/100)}</div>`;
+            };
+            document.getElementById('uVal1')?.addEventListener('input', run);
+            document.getElementById('uVal2')?.addEventListener('input', run);
+            run();
+        }
+
+        function launchGameModal(gid) {
+            const g = MOBILE_GAMES.find(x => x.id === gid) || MOBILE_GAMES[0];
+            if (g.eng === 'xo') {
+                let b = Array(9).fill('');
+                openModal(`<div class="modal-head"><h2 style="margin:0;font-size:15px;">🎲 ${esc(g.name)}</h2><button class="modal-x" data-action="close-m">✕</button></div><div id="xoG" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:250px;margin:0 auto;"></div><div id="xoS" style="text-align:center;font-weight:900;margin-top:10px;">دورك (X)</div>`);
+                const draw = () => {
+                    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+                    const w = wins.find(([x,y,z]) => b[x] && b[x]===b[y] && b[x]===b[z]);
+                    const gr = document.getElementById('xoG'); if (!gr) return;
+                    gr.innerHTML = b.map((v,i) => `<button style="height:72px;border-radius:16px;border:1px solid var(--bdr);background:var(--surf);color:var(--txt);font-size:24px;font-weight:900;cursor:pointer;" data-i="${i}">${v}</button>`).join('');
+                    if (w) { document.getElementById('xoS').textContent = `🎉 الفائز: ${b[w[0]]}`; return; }
+                    gr.querySelectorAll('button').forEach(btn => btn.onclick = () => {
+                        const i = +btn.dataset.i; if (b[i]) return; b[i] = 'X';
+                        const emp = b.map((v,idx) => v===''?idx:-1).filter(x => x>=0);
+                        if (emp.length) b[emp[Math.floor(Math.random()*emp.length)]] = 'O';
+                        draw();
+                    });
+                };
+                draw(); return;
+            }
+            let score = 0;
+            openModal(`<div class="modal-head"><h2 style="margin:0;font-size:15px;">🕹️ ${esc(g.name)}</h2><button class="modal-x" data-action="close-m">✕</button></div><div style="text-align:center;display:flex;flex-direction:column;gap:12px;"><div id="gmSc" class="pill pill-ok" style="align-self:center;font-size:14px;">النقاط: 0</div><button id="gmBtn" class="btn pri" style="height:130px;font-size:20px;border-radius:22px;">⚡ اضغط بسرعة لجمع النقاط!</button></div>`);
+            document.getElementById('gmBtn')?.addEventListener('click', () => { score += 10; document.getElementById('gmSc').textContent = `النقاط: ${score}`; });
+        }
+
+        function renderAll() {
+            try {
+                applyAppearance();
+                renderChrome();
+                const root = document.getElementById('appRoot');
+                if (root) renderView(root);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        /* =====================================================================
+           M. CENTRALIZED EVENT DELEGATION (100% RELIABLE)
+           ===================================================================== */
+        document.addEventListener('click', e => {
+            const navEl = e.target.closest('[data-nav]');
+            if (navEl) {
+                state.view = navEl.dataset.nav || 'home';
+                state.search = '';
+                const gs = document.getElementById('globalSearch');
+                if (gs) gs.value = '';
+                closeModal();
+                renderAll();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            const el = e.target.closest('[data-action]');
+            if (!el) return;
+            const act = el.dataset.action;
+
+            if (act === 'sync-now') runLiveSync(true);
+            else if (act === 'tog-live') { state.autoLive = !state.autoLive; SafeStore.set('autoLive', state.autoLive); renderAll(); showToast(state.autoLive ? '🟢 تم تفعيل التحديث المباشر التلقائي' : '⏸️ تم إيقاف التحديث التلقائي'); }
+            else if (act === 'clear-search') { state.search = ''; const gs = document.getElementById('globalSearch'); if (gs) gs.value = ''; renderAll(); }
+            else if (act === 'copy') copyText(el.dataset.txt);
+            else if (act === 'close-m') closeModal();
+            else if (act === 'close-m-bg' && e.target.id === 'modalBg') closeModal();
+
+            // Free Live Matches & Channels
+            else if (act === 'm-flt') { state.matchFilter = el.dataset.id; renderAll(); }
+            else if (act === 'open-add-ch') {
+                openModal(`<div class="modal-head"><h2 style="margin:0;font-size:16px;">📺 إضافة رابط بث مجاني للمباريات</h2><button class="modal-x" data-action="close-m">✕</button></div><div class="g-2"><div class="field"><label>اسم القناة / البث</label><input id="chNm" placeholder="قناة رياضية مجانية"></div><div class="field"><label>رابط البث المجاني (URL)</label><input id="chUr" dir="ltr" placeholder="https://..."></div></div><button class="btn pri full" style="margin-top:10px;" data-action="sv-ch">حفظ الرابط المجاني ✓</button>`);
+            }
+            else if (act === 'sv-ch') {
+                const nm = document.getElementById('chNm')?.value.trim(), ur = document.getElementById('chUr')?.value.trim();
+                if (!nm || !ur) return showToast('أدخل اسم القناة والرابط');
+                state.customChannels.unshift({ id:'cch_'+Date.now(), name:nm, desc:'رابط بث مجاني مضاف بواسطة المستخدم', url:ur });
+                SafeStore.set('customChannels', state.customChannels); closeModal(); renderAll(); showToast('تمت إضافة رابط البث المجاني ✓');
+            }
+
+            else if (act === 'open-launcher') {
+                openModal(`<div class="modal-head"><h2 style="margin:0;font-size:16px;font-weight:900;">⊞ كل أقسام منصة أدواتي (@AlJuhaniilI)</h2><button class="modal-x" data-action="close-m">✕</button></div>${APP_ROWS.map(r => `<div style="margin-bottom:14px;"><b style="font-size:12.5px;color:var(--mut);">${r.title}</b><div class="g-3" style="margin-top:7px;">${r.apps.map(a => `<button class="btn" style="justify-content:flex-start;" data-nav="${a.id}">${a.ic} ${esc(a.name)}</button>`).join('')}</div></div>`).join('')}`);
+            }
+            else if (act === 'open-appearance') {
+                openModal(`<div class="modal-head"><h2 style="margin:0;font-size:16px;font-weight:900;">🎨 المظهر والخطوط واللغات (104 لغات)</h2><button class="modal-x" data-action="close-m">✕</button></div><div style="display:flex;flex-direction:column;gap:14px;"><div><b style="font-size:12.5px;">1️⃣ الخلفيات (18 خلفية فاخرة):</b><div class="g-3" style="margin-top:8px;">${THEMES.map(th => `<button class="btn sm ${state.theme===th.id?'pri':''}" style="justify-content:flex-start;" data-action="set-theme" data-id="${th.id}"><span style="width:13px;height:13px;border-radius:50%;background:linear-gradient(135deg,${th.c1},${th.c2});border:1px solid #fff;"></span> ${esc(th.name)}</button>`).join('')}</div></div><div><b style="font-size:12.5px;">2️⃣ الخطوط العربية (8 خطوط):</b><div class="g-2" style="margin-top:8px;">${FONTS.map(fn => `<button class="btn sm ${state.font===fn.id?'pri':''}" data-action="set-font" data-id="${fn.id}">${esc(fn.name)}</button>`).join('')}</div></div><div class="field"><label>3️⃣ لغة الواجهة (104 لغات):</label><select id="langSel">${WORLD_LANGS.map(l => `<option value="${l[0]}" ${state.lang===l[0]?'selected':''}>${esc(l[1])} (${l[2].toUpperCase()})</option>`).join('')}</select></div></div>`);
+                document.getElementById('langSel')?.addEventListener('change', ev => { state.lang = ev.target.value; SafeStore.set('lang', state.lang); applyAppearance(); showToast('تم تغيير اللغة 🌐'); });
+            }
+            else if (act === 'set-theme') { state.theme = el.dataset.id; SafeStore.set('theme', state.theme); applyAppearance(); showToast('تم تغيير الخلفية 🎨'); }
+            else if (act === 'set-font') { state.font = el.dataset.id; SafeStore.set('font', state.font); applyAppearance(); showToast('تم تغيير الخط 🔤'); }
+
+            // Hashtags, Coupons, Deals, News
+            else if (act === 'ht-plat') { state.htPlat = el.dataset.id; renderAll(); }
+            else if (act === 'cp-cat') { state.cpCat = el.dataset.id; renderAll(); }
+            else if (act === 'nw-cat') { state.nwCat = el.dataset.id; renderAll(); }
+            else if (act === 'open-add-cp') openModal(`<div class="modal-head"><h2 style="margin:0;font-size:16px;">🎟️ إضافة كود خصم</h2><button class="modal-x" data-action="close-m">✕</button></div><div class="g-2"><div class="field"><label>الشركة</label><input id="cpCo"></div><div class="field"><label>الكود</label><input id="cpCd" dir="ltr"></div></div><button class="btn pri full" style="margin-top:10px;" data-action="sv-cp">حفظ ✓</button>`);
+            else if (act === 'sv-cp') { const co = document.getElementById('cpCo')?.value.trim(), cd = document.getElementById('cpCd')?.value.trim(); if (co && cd) { state.coupons.unshift({ id:'cp_'+Date.now(), cat:'fashion', company:co, disc:'خصم خاص', code:cd.toUpperCase(), time:'نزل الآن', note:'مضاف بواسطة المستخدم' }); SafeStore.set('coupons', state.coupons); closeModal(); renderAll(); showToast('تم حفظ الكود ✓'); } }
+            else if (act === 'tog-al') { const c = el.dataset.id; state.alerts[c] = !state.alerts[c]; SafeStore.set('alerts', state.alerts); renderAll(); showToast('تم تحديث التنبيه 🔔'); }
+
+            // Quran & Adhkar
+            else if (act === 'open-surah') { state.view = 'quran'; loadSurahVerses(+el.dataset.snum); }
+            else if (act === 'dhk-tab') { state.adhkarTab = el.dataset.id; renderAll(); }
+            else if (act === 'dhk-tap') { const id = el.dataset.id, mx = +el.dataset.max, cur = state.adhkarCounts[id]||0; state.adhkarCounts[id] = cur >= mx ? 0 : cur + 1; SafeStore.set('adhkarCounts', state.adhkarCounts); renderAll(); }
+            else if (act === 'tasbih-add') { state.tasbih += 1; SafeStore.set('tasbih', state.tasbih); renderAll(); }
+            else if (act === 'tasbih-rst') { state.tasbih = 0; SafeStore.set('tasbih', 0); renderAll(); }
+            else if (act === 'pr-city') { state.prayerCity = el.dataset.id; SafeStore.set('prayerCity', state.prayerCity); renderAll(); }
+
+            // Tools & Scripts
+            else if (act === 'open-dom') { state.view = 'tools'; state.domIdx = +el.dataset.dom; state.subIdx = 0; state.toolPage = 1; renderAll(); }
+            else if (act === 'set-tsub') { state.subIdx = +el.dataset.si; state.toolPage = 1; renderAll(); }
+            else if (act === 't-page') { state.toolPage = +el.dataset.p; renderAll(); }
+            else if (act === 'launch-tool') launchToolModal(el.dataset.title);
+            else if (act === 'open-wa') { const n = (document.getElementById('waNum')?.value||'').replace(/\D/g,''); window.open(`https://wa.me/${n}`, '_blank'); }
+            else if (act === 'open-prompt') openModal(`<div class="modal-head"><h2 style="margin:0;font-size:16px;">✨ منشئ الأوامر الاحترافية</h2><button class="modal-x" data-action="close-m">✕</button></div><div class="field"><label>هدفك</label><input id="prG" value="كتابة خطة محتوى تسويقية"></div><button class="btn pri full" style="margin-top:10px;" data-action="copy-pr">نسخ الأمر الجاهز 📋</button>`);
+            else if (act === 'copy-pr') copyText(`تصرف كخبير محترف. المطلوب: ${document.getElementById('prG')?.value||''}. قدم الإجابة بالعربية في نقاط عملية مرتبة.`);
+            else if (act === 'open-add-sc') openModal(`<div class="modal-head"><h2 style="margin:0;font-size:16px;">📜 أضف سكربت</h2><button class="modal-x" data-action="close-m">✕</button></div><div class="field"><label>العنوان</label><input id="scT"></div><div class="field" style="margin-top:8px;"><label>الكود</label><textarea id="scC" rows="3" dir="ltr"></textarea></div><button class="btn pri full" style="margin-top:10px;" data-action="sv-sc">حفظ ✓</button>`);
+            else if (act === 'sv-sc') { const t = document.getElementById('scT')?.value.trim(), c = document.getElementById('scC')?.value.trim(); if (t && c) { state.scripts.unshift({ cat:'✨ مخصص', title:t, code:c }); SafeStore.set('scripts', state.scripts); closeModal(); renderAll(); showToast('تم حفظ السكربت ✓'); } }
+
+            // Gaming
+            else if (act === 'gta-pin') { state.gtaPinId = el.dataset.id; renderAll(); }
+            else if (act === 'fifa-cat') { state.fifaCat = el.dataset.id; renderAll(); }
+            else if (act === 'open-fifa') { state.view = 'fifa'; state.activeFifaId = el.dataset.fid; renderAll(); }
+            else if (act === 'swap-player') {
+                const fid = el.dataset.fid, idx = +el.dataset.idx;
+                openModal(`<div class="modal-head"><h2 style="margin:0;font-size:16px;">🔄 تبديل اللاعب</h2><button class="modal-x" data-action="close-m">✕</button></div><div class="g-3" style="max-height:320px;overflow-y:auto;">${STAR_PLAYERS.map((sp, si) => `<button class="btn sm" style="justify-content:space-between;" data-action="pick-star" data-fid="${fid}" data-idx="${idx}" data-si="${si}"><span>${esc(sp.name)} (${sp.pos})</span><span style="color:var(--wrn);">${sp.ovr}</span></button>`).join('')}</div>`);
+            }
+            else if (act === 'pick-star') {
+                const fid = el.dataset.fid, idx = +el.dataset.idx, sp = STAR_PLAYERS[+el.dataset.si];
+                if (!state.customFifa[fid]) state.customFifa[fid] = {};
+                state.customFifa[fid][idx] = { name:sp.name, ovr:sp.ovr, icon:!!sp.icon };
+                SafeStore.set('customFifa', state.customFifa); closeModal(); renderAll(); showToast(`تم إدخال ${sp.name} ⚽`);
+            }
+            else if (act === 'g-cat') { state.gameCat = +el.dataset.c; state.gamePage = 1; renderAll(); }
+            else if (act === 'play-game') launchGameModal(+el.dataset.gid);
+            else if (act === 'gn-plat') { state.gNewsPlat = el.dataset.id; renderAll(); }
+            else if (act === 'pl-chk') { state.platChecks[el.dataset.id] = el.checked; SafeStore.set('platChecks', state.platChecks); renderAll(); }
+
+            // Haraj, Maps, Messages, Owner
+            else if (act === 'open-haraj') openModal(`<div class="modal-head"><h2 style="margin:0;font-size:16px;">🚗 إضافة إعلان</h2><button class="modal-x" data-action="close-m">✕</button></div><div class="g-2"><div class="field"><label>العنوان</label><input id="hrT"></div><div class="field"><label>السعر</label><input id="hrP"></div></div><button class="btn pri full" style="margin-top:10px;" data-action="sv-hr">نشر ✓</button>`);
+            else if (act === 'sv-hr') { const t = document.getElementById('hrT')?.value.trim(), p = document.getElementById('hrP')?.value.trim(); if (t && p) { state.haraj.unshift({ id:'h_'+Date.now(), city:'الرياض', title:t, price:p, seller:'مستخدم', time:'الآن' }); SafeStore.set('haraj', state.haraj); closeModal(); renderAll(); showToast('تم النشر ✓'); } }
+            else if (act === 'msg-seller') { state.msgs.push({ sender:el.dataset.id, txt:'مرحباً، هل السلعة ما زالت متوفرة؟' }); SafeStore.set('msgs', state.msgs); state.view = 'messages'; renderAll(); }
+            else if (act === 'mp-go') window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(document.getElementById('mpIn')?.value||'ينبع')}`, '_blank');
+            else if (act === 'mp-near') window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(el.dataset.id)}`, '_blank');
+            else if (act === 'send-msg') { const txt = document.getElementById('chatMsgIn')?.value.trim(); if (txt) { state.msgs.push({ sender:'أنت', txt }); SafeStore.set('msgs', state.msgs); renderAll(); } }
+            else if (act === 'unlock-owner') { if ((document.getElementById('ownerPinIn')?.value||'') === state.owner.pin) { state.owner.locked = false; SafeStore.set('owner', state.owner); renderAll(); showToast('تم فتح قفل المالك 🔓'); } else showToast('الرمز السري غير صحيح ❌'); }
+            else if (act === 'save-owner') { state.owner.siteName = document.getElementById('owName')?.value.trim()||'أدواتي'; state.owner.pin = document.getElementById('owPin')?.value.trim()||'2026'; state.owner.locked = true; SafeStore.set('owner', state.owner); renderAll(); showToast('تم الحفظ والقفل 🔒'); }
+            else if (act === 'export-prod') {
+                const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.cloneNode(true).outerHTML], { type: 'text/html;charset=utf-8' });
+                const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'index.html'; a.click();
+                showToast('🚀 تم تصدير ملف النشر النهائي index.html');
+            }
+        });
+
+        let stimer;
+        document.getElementById('globalSearch')?.addEventListener('input', e => {
+            clearTimeout(stimer);
+            stimer = setTimeout(() => { state.search = e.target.value; state.view = 'home'; renderAll(); }, 100);
+        });
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', renderAll);
+        } else {
+            renderAll();
+        }
+    })();
+    </script>
+
+</body></html>
